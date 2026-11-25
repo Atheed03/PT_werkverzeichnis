@@ -1,2 +1,181 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<script>
+	import Kopf from '#lib/components/Kopf.svelte';
+	import WerkKarte from '#lib/components/WerkKarte.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
+
+	/** @type {import('./$types').PageProps} */
+	let { data } = $props();
+
+	const filter = $derived([
+		{ wert: null, label: 'Alle', anzahl: data.anzahl.alle },
+		{ wert: 'verfuegbar', label: 'Verfügbar', anzahl: data.anzahl.verfuegbar },
+		{ wert: 'verkauft', label: 'Verkauft', anzahl: data.anzahl.verkauft }
+	]);
+
+	const untertitel = $derived(
+		data.anzahl.alle === 0
+			? 'Noch keine Werke erfasst'
+			: `${data.anzahl.alle} ${data.anzahl.alle === 1 ? 'Werk' : 'Werke'} · ${data.anzahl.verfuegbar} verfügbar`
+	);
+</script>
+
+<svelte:head><title>Werke · Werkverzeichnis</title></svelte:head>
+
+<Kopf titel="Werke" {untertitel} gross>
+	{#snippet aktion()}
+		{#if data.anzahl.alle > 0}
+			<a class="neu" href="/werke/neu" aria-label="Neues Werk erfassen">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+				Neu
+			</a>
+		{/if}
+	{/snippet}
+</Kopf>
+
+<div class="inhalt">
+	{#if data.meldung === 'verkauft' && data.titel}
+		<Meldung>«{data.titel}» ist als verkauft markiert.</Meldung>
+	{:else if data.meldung === 'geloescht' && data.titel}
+		<Meldung>«{data.titel}» wurde gelöscht.</Meldung>
+	{/if}
+
+	{#if data.anzahl.alle === 0}
+		<section class="leer">
+			<div class="symbol" aria-hidden="true">
+				<svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5" /></svg>
+			</div>
+			<h2>Noch keine Werke</h2>
+			<p>Erfasse dein erstes Werk mit Foto, Massen und Preis.</p>
+			<a class="btn btn-primaer" href="/werke/neu">Erstes Werk erfassen</a>
+		</section>
+	{:else}
+		<nav class="chips" aria-label="Nach Status filtern">
+			{#each filter as f (f.label)}
+				<a
+					href={f.wert ? `/?status=${f.wert}` : '/'}
+					class:aktiv={data.status === f.wert}
+					aria-current={data.status === f.wert ? 'true' : undefined}
+					data-sveltekit-noscroll
+				>
+					{f.label} <span>{f.anzahl}</span>
+				</a>
+			{/each}
+		</nav>
+
+		{#if data.werke.length === 0}
+			<p class="keine">
+				{data.status === 'verkauft' ? 'Noch kein Werk verkauft.' : 'Alle Werke sind verkauft.'}
+			</p>
+		{:else}
+			<ul class="raster">
+				{#each data.werke as werk (werk.id)}
+					<li><WerkKarte {werk} waehrung={data.waehrung} /></li>
+				{/each}
+			</ul>
+		{/if}
+	{/if}
+</div>
+
+<style>
+	.neu {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		height: 40px;
+		padding: 0 14px 0 10px;
+		border-radius: 999px;
+		background: var(--akzent);
+		color: #fff;
+		font-weight: 600;
+		font-size: 14px;
+		text-decoration: none;
+	}
+	.neu svg {
+		width: 18px;
+		height: 18px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.2;
+		stroke-linecap: round;
+	}
+	.chips {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+	.chips a {
+		height: 34px;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 0 14px;
+		border: 1px solid var(--rand);
+		border-radius: 999px;
+		font-size: 14px;
+		text-decoration: none;
+		color: var(--text);
+	}
+	.chips a span {
+		color: var(--text-grau);
+		font-size: 12px;
+	}
+	.chips a.aktiv {
+		background: var(--akzent-hell);
+		border-color: var(--akzent);
+		color: var(--akzent-dunkel);
+		font-weight: 600;
+	}
+	.chips a.aktiv span {
+		color: var(--akzent-dunkel);
+	}
+	.raster {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 12px;
+	}
+	.keine {
+		color: var(--text-grau);
+		font-size: 14px;
+		text-align: center;
+		padding: 40px 0;
+	}
+	.leer {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		gap: 12px;
+		padding-top: 100px;
+	}
+	.symbol {
+		width: 96px;
+		height: 96px;
+		border-radius: 50%;
+		background: var(--akzent-hell);
+		display: grid;
+		place-items: center;
+		color: var(--akzent);
+		margin-bottom: 4px;
+	}
+	.symbol svg {
+		width: 40px;
+		height: 40px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+		stroke-linejoin: round;
+	}
+	.leer h2 {
+		font-size: 20px;
+		font-weight: 600;
+	}
+	.leer p {
+		color: var(--text-grau);
+		font-size: 15px;
+		max-width: 280px;
+		margin-bottom: 8px;
+	}
+</style>
