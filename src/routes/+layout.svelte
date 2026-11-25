@@ -1,5 +1,8 @@
 <script>
+	import '@fontsource-variable/inter';
+	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import BottomNav from '#lib/components/BottomNav.svelte';
 
 	/** @type {{children: import('svelte').Snippet}} */
 	let { children } = $props();
@@ -7,6 +10,23 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<title>Werkverzeichnis</title>
 </svelte:head>
 
-{@render children()}
+<div class="app">
+	<main>
+		{@render children()}
+	</main>
+	<BottomNav />
+</div>
+
+<style>
+	.app {
+		position: relative;
+		max-width: 480px;
+		min-height: 100dvh;
+		margin: 0 auto;
+		background: #fff;
+		box-shadow: 0 0 0 1px #e6e6e2;
+	}
+</style>
