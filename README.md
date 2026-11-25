@@ -7,7 +7,7 @@
 | Projekttitel | Werkverzeichnis – Preisrechner und Werkverzeichnis für selbständige Künstler:innen |
 | Verfasser/in | Atheed Mohamed, W.BA.WIN.25HS.VZBISb |
 | GitHub-Repository | https://github.com/Atheed03/PT_werkverzeichnis |
-| Aktuelle App | _[Link]_ |
+| Aktuelle App | https://werkverzeichnis-atheed.netlify.app |
 | Getestete Version | _[Link; Commit/Tag]_ |
 | Testzugänge | Nicht erforderlich |
 | Figma / Referenz-Mockup | _[Direkter Link]_ |
