@@ -22,11 +22,10 @@ export function zielGroesse(breite, hoehe, max = BILD_MAX_KANTE) {
 /**
  * Checks type and size of an uploaded photo.
  * @param {{ type: string, size: number }} datei
- * @returns {string} error message, empty if ok
+ * @returns {string} error key (see i18n), empty if ok
  */
 export function pruefeBild(datei) {
-	if (!BILD_TYPEN.includes(datei.type))
-		return 'Bitte wähle ein Foto im Format JPEG, PNG oder WebP.';
-	if (datei.size > BILD_MAX_BYTES) return 'Das Foto ist zu gross (maximal 5 MB).';
+	if (!BILD_TYPEN.includes(datei.type)) return 'f.bild_format';
+	if (datei.size > BILD_MAX_BYTES) return 'f.bild_gross';
 	return '';
 }

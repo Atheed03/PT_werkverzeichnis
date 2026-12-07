@@ -1,9 +1,10 @@
 <script>
+	import { t } from '#lib/i18n/index.js';
 	/** @type {{ status: 'verfuegbar' | 'verkauft' }} */
 	let { status } = $props();
 </script>
 
-<span class="badge {status}">{status === 'verkauft' ? 'Verkauft' : 'Verfügbar'}</span>
+<span class="badge {status}">{t(`status.${status}`)}</span>
 
 <style>
 	.badge {

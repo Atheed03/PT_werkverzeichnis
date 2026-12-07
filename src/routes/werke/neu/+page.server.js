@@ -38,7 +38,7 @@ export const actions = {
 			return fail(500, {
 				werte,
 				fehler: {},
-				meldung: 'Speichern fehlgeschlagen. Bitte versuche es erneut.'
+				meldung: 'f.speichern'
 			});
 		}
 		redirect(303, `/werke/${id}?meldung=gespeichert`);

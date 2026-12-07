@@ -53,6 +53,7 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 **Auftrag an den Agent:** Projektorganisation für die Erweiterungen aufsetzen: Issues pro Feature, CI, PR-Vorlage, KI-Workflow in VS Code.
 
 **Was der Agent gemacht hat:**
+
 - Labels (`feature`, `organisation`, `dokumentation`, `evaluation`), Meilenstein «Finale Abgabe» und Issues #1–#7 angelegt.
 - `.github/workflows/ci.yml` (Check, Tests, Build), `.github/pull_request_template.md`.
 - `.github/copilot-instructions.md`, Prompt-Dateien in `.github/prompts/`, `.vscode/mcp.json` (Svelte-MCP, MongoDB-MCP nur lesend).
@@ -66,6 +67,7 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 **Auftrag an den Agent:** Eigenes Werkverzeichnis pro Person mit Registrieren, Anmelden, Abmelden.
 
 **Was der Agent gemacht hat:**
+
 - Passwort-Hashing mit `scrypt` aus `node:crypto` (keine zusätzliche Bibliothek), zufälliges Salt, Vergleich in konstanter Zeit (`src/lib/server/passwort.js`).
 - Sessions in MongoDB, in der Datenbank steht nur der SHA-256-Hash des Tokens. Abgelaufene Sessions löscht MongoDB über einen TTL-Index (`src/lib/server/auth.js`, `db.js`).
 - Cookie `httpOnly`, `secure` (Produktion), `SameSite=Lax`.
@@ -75,6 +77,7 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 - «Beispieldaten laden» im Leerzustand, für Tests und den Usability-Test.
 
 **Wie geprüft:**
+
 - 9 neue Unit-Tests (Hashing, Token, Validierung), total 37.
 - Playwright-Durchlauf mit zwei Konten: Konto B sieht die Werke von A nicht und bekommt beim direkten Aufruf der URL eine 404-Seite. Doppelte E-Mail, falsches Passwort und Weiterleitung nach dem Login geprüft.
 
@@ -85,6 +88,7 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 **Auftrag an den Agent:** Foto pro Werk hochladen, ersetzen und entfernen, nur für die Besitzerin sichtbar.
 
 **Was der Agent gemacht hat:**
+
 - `src/lib/bild.js`: Zielgrösse fürs Verkleinern und Prüfung von Format und Grösse (mit Tests).
 - `src/lib/components/FotoAuswahl.svelte`: Auswahl über Kamera oder Galerie, Vorschau, Ändern/Entfernen. Das Foto wird im Browser auf max. 1600 px verkleinert, bevor es hochgeladen wird.
 - `src/lib/server/bilder.js`: Speichern in MongoDB (Collection `bilder`), Laden nur mit passender `userId`.
@@ -92,6 +96,7 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 - Altes Foto wird beim Ersetzen, Entfernen und beim Löschen des Werks mitgelöscht.
 
 **Wie geprüft:**
+
 - 7 neue Unit-Tests (total 44).
 - Playwright: 3000 × 4000 px JPEG (1.36 MB) wird auf 1200 × 1600 px (0.24 MB) verkleinert. Ersetzen durch PNG, altes Bild danach 404. Fremdes Konto bekommt 404, nicht angemeldet wird auf Login umgeleitet. Textdatei wird mit Meldung abgelehnt.
 
@@ -104,9 +109,29 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 **Auftrag an den Agent:** Hell, Dunkel und System in den Einstellungen, ohne Aufflackern beim Laden.
 
 **Was der Agent gemacht hat:**
+
 - Alle Farben in `src/app.css` mit der CSS-Funktion `light-dark()` definiert. Jede Farbe steht nur einmal, der Browser wählt anhand von `color-scheme`. Fest codierte Farben in Komponenten durch Variablen ersetzt.
 - Auswahl wird pro Gerät als Cookie gespeichert (`src/lib/darstellung.js`). `src/hooks.server.js` setzt `data-design` schon auf dem Server ins HTML, darum flackert die Seite nicht.
 - Neue Komponente `Auswahlgruppe.svelte` (Segment-Schalter aus Radio-Buttons, mit Tastatur bedienbar).
 - Im Dunkelmodus sind Buttons hellblau mit dunkler Schrift, damit der Kontrast reicht.
 
 **Wie geprüft:** 2 neue Tests (46 total). Playwright: Umschalten, Neuladen (Einstellung bleibt), «System» mit hellem und dunklem Betriebssystem, Screenshots von Einstellungen, Übersicht, Formular mit Fehlern, Rechner und Dialog.
+
+### 07.12.2026 – Sprache Deutsch/Englisch (Issue #5)
+
+**Auftrag an den Agent:** Ganze App auf Deutsch und Englisch, umschaltbar.
+
+**Was der Agent gemacht hat:**
+
+- Eigene kleine Lösung statt Bibliothek: Wörterbücher `src/lib/i18n/de.js` und `en.js` (je 170 Texte), Funktion `t()` mit Platzhaltern (`src/lib/i18n/index.js`).
+- Validierung und Server geben nur noch Schlüssel zurück (z. B. `f.breite_zahl`), übersetzt wird in der Oberfläche.
+- Sprache wird per Cookie gespeichert. Ohne Cookie entscheidet die Browsersprache. Das `lang`-Attribut im HTML wird passend gesetzt (wichtig für Screenreader).
+- Umschalter in den Einstellungen und auf der Login-Seite (DE | EN).
+- Beträge im Englischen mit Komma (CHF 1,150), Datum im jeweiligen Format, Techniken übersetzt (in der Datenbank bleiben sie deutsch).
+
+**Wie geprüft:**
+
+- 12 neue Tests (58 total), u. a.: beide Wörterbücher haben dieselben Schlüssel und dieselben Platzhalter, alle Techniken sind übersetzt.
+- Alle bisherigen Playwright-Tests auf Deutsch laufen weiter. Neuer englischer Durchlauf mit Screenshots (Login mit Fehlern, Übersicht, Detail, Formular mit Fehlern, Preis, Einstellungen) und Zurückschalten auf Deutsch.
+
+**Was nicht funktioniert hat:** Nach der Umstellung schlugen die Tests fehl, weil der Test-Browser Englisch als Sprache meldet und die App darum auf Englisch startete. Das war richtiges Verhalten, die Tests setzen jetzt `de-CH` fest.

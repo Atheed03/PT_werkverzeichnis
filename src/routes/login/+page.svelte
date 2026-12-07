@@ -1,4 +1,5 @@
 <script>
+	import { t } from '#lib/i18n/index.js';
 	import { enhance } from '$app/forms';
 	import AuthKarte from '#lib/components/AuthKarte.svelte';
 	import Feld from '#lib/components/Feld.svelte';
@@ -11,9 +12,9 @@
 	const fehler = $derived(form?.fehler ?? {});
 </script>
 
-<svelte:head><title>Anmelden · Werkverzeichnis</title></svelte:head>
+<svelte:head><title>{t('app.titel', { seite: t('login.seite') })}</title></svelte:head>
 
-<AuthKarte titel="Willkommen zurück" untertitel="Melde dich an, um dein Werkverzeichnis zu öffnen.">
+<AuthKarte titel={t('login.titel')} untertitel={t('login.untertitel')}>
 	<form
 		method="POST"
 		novalidate
@@ -25,9 +26,9 @@
 			};
 		}}
 	>
-		{#if form?.meldung}<Meldung art="fehler">{form.meldung}</Meldung>{/if}
+		{#if form?.meldung}<Meldung art="fehler">{t(form.meldung)}</Meldung>{/if}
 		<Feld
-			label="E-Mail"
+			label={t('konto.email')}
 			name="email"
 			type="email"
 			value={form?.email ?? ''}
@@ -35,18 +36,18 @@
 			autocomplete="email"
 		/>
 		<Feld
-			label="Passwort"
+			label={t('konto.passwort')}
 			name="passwort"
 			type="password"
 			fehler={fehler.passwort}
 			autocomplete="current-password"
 		/>
 		<button class="btn btn-primaer" disabled={sendet}>
-			{sendet ? 'Wird angemeldet …' : 'Anmelden'}
+			{t(sendet ? 'login.laeuft' : 'login.anmelden')}
 		</button>
 	</form>
 	{#snippet fuss()}
-		Noch kein Konto? <a href="/registrieren">Jetzt registrieren</a>
+		{t('login.kein_konto')} <a href="/registrieren">{t('login.registrieren')}</a>
 	{/snippet}
 </AuthKarte>
 

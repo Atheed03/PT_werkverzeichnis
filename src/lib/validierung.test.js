@@ -61,7 +61,7 @@ describe('validiereWerk', () => {
 	it('lehnt Masse ausserhalb von 1–1000 cm ab', () => {
 		expect(validiereWerk({ ...gueltig, breite: '0' }).fehler.breite).toBeDefined();
 		expect(validiereWerk({ ...gueltig, hoehe: '1001' }).fehler.hoehe).toBeDefined();
-		expect(validiereWerk({ ...gueltig, breite: 'sechzig' }).fehler.breite).toMatch(/Zahl/);
+		expect(validiereWerk({ ...gueltig, breite: 'sechzig' }).fehler.breite).toBe('f.breite_zahl');
 	});
 
 	it('lehnt ein Jahr in der Zukunft ab', () => {
@@ -115,7 +115,7 @@ describe('validiereVerkaufsdatum', () => {
 	});
 
 	it('lehnt Daten in der Zukunft und ungültige Eingaben ab', () => {
-		expect(validiereVerkaufsdatum('2026-11-26', heute).fehler).toMatch(/Zukunft/);
+		expect(validiereVerkaufsdatum('2026-11-26', heute).fehler).toBe('f.datum_zukunft');
 		expect(validiereVerkaufsdatum('25.11.2026', heute).fehler).toBeDefined();
 		expect(validiereVerkaufsdatum(null, heute).fehler).toBeDefined();
 	});

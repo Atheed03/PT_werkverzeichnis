@@ -1,4 +1,5 @@
 <script>
+	import { t, sprache, formatDatum, technikName } from '#lib/i18n/index.js';
 	import { enhance } from '$app/forms';
 	import Kopf from '#lib/components/Kopf.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
@@ -13,9 +14,9 @@
 
 	const werk = $derived(data.werk);
 	const meldungen = /** @type {Record<string,string>} */ ({
-		gespeichert: 'Werk gespeichert',
-		aktualisiert: 'Änderungen gespeichert',
-		verfuegbar: 'Werk ist wieder verfügbar'
+		gespeichert: 'detail.gespeichert',
+		aktualisiert: 'detail.aktualisiert',
+		verfuegbar: 'detail.verfuegbar'
 	});
 
 	let verkaufOffen = $state(false);
@@ -28,13 +29,6 @@
 		return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 	}
 
-	/** @param {string | null} iso */
-	function formatDatum(iso) {
-		if (!iso) return '';
-		const [j, m, t] = iso.split('-');
-		return `${t}.${m}.${j}`;
-	}
-
 	/** @type {import('$app/forms').SubmitFunction} */
 	const absenden = () => {
 		sendet = true;
@@ -45,13 +39,13 @@
 	};
 </script>
 
-<svelte:head><title>{werk.titel} · Werkverzeichnis</title></svelte:head>
+<svelte:head><title>{t('app.titel', { seite: werk.titel })}</title></svelte:head>
 
-<Kopf titel="Werk" zurueck="/" />
+<Kopf titel={t('detail.titel')} zurueck="/" />
 
 <div class="inhalt">
 	{#if data.meldung && meldungen[data.meldung]}
-		<Meldung>{meldungen[data.meldung]}</Meldung>
+		<Meldung>{t(meldungen[data.meldung])}</Meldung>
 	{/if}
 
 	<WerkBild
@@ -68,42 +62,55 @@
 			<StatusBadge status={werk.status} />
 		</div>
 		<p class="masse">
-			{[werk.technik, `${werk.breite} × ${werk.hoehe} cm`, werk.jahr].filter(Boolean).join(' · ')}
+			{[
+				werk.technik && technikName(werk.technik),
+				t('allg.cm', { breite: werk.breite, hoehe: werk.hoehe }),
+				werk.jahr
+			]
+				.filter(Boolean)
+				.join(' · ')}
 		</p>
-		<p class="preis">{formatBetrag(werk.preis, data.waehrung)}</p>
+		<p class="preis">{formatBetrag(werk.preis, data.waehrung, sprache())}</p>
 		<p class="details">
-			Faktor {werk.faktor} · Material {formatBetrag(werk.material, data.waehrung)}
+			{t('detail.faktor_material', {
+				faktor: werk.faktor,
+				material: formatBetrag(werk.material, data.waehrung, sprache())
+			})}
 		</p>
 		{#if werk.status === 'verkauft' && werk.verkauftAm}
-			<p class="details">Verkauft am {formatDatum(werk.verkauftAm)}</p>
+			<p class="details">{t('detail.verkauft_am', { datum: formatDatum(werk.verkauftAm) })}</p>
 		{/if}
 	</section>
 
 	<div class="aktionen">
 		{#if werk.status === 'verfuegbar'}
 			<div class="button-reihe">
-				<a class="btn btn-sekundaer" href="/werke/{werk.id}/bearbeiten">Bearbeiten</a>
-				<button class="btn btn-primaer" onclick={() => (verkaufOffen = true)}>Als verkauft</button>
+				<a class="btn btn-sekundaer" href="/werke/{werk.id}/bearbeiten">{t('allg.bearbeiten')}</a>
+				<button class="btn btn-primaer" onclick={() => (verkaufOffen = true)}>
+					{t('detail.als_verkauft')}
+				</button>
 			</div>
 		{:else}
 			<div class="button-reihe">
-				<a class="btn btn-sekundaer" href="/werke/{werk.id}/bearbeiten">Bearbeiten</a>
+				<a class="btn btn-sekundaer" href="/werke/{werk.id}/bearbeiten">{t('allg.bearbeiten')}</a>
 				<form method="POST" action="?/verfuegbar" use:enhance={absenden}>
-					<button class="btn btn-sekundaer" disabled={sendet}>Wieder verfügbar</button>
+					<button class="btn btn-sekundaer" disabled={sendet}>
+						{t('detail.wieder_verfuegbar')}
+					</button>
 				</form>
 			</div>
 		{/if}
-		<button class="loeschen" onclick={() => (loeschenOffen = true)}>Werk löschen</button>
+		<button class="loeschen" onclick={() => (loeschenOffen = true)}>{t('detail.loeschen')}</button>
 	</div>
 </div>
 
-<Dialog bind:offen={verkaufOffen} titel="Als verkauft markieren?">
+<Dialog bind:offen={verkaufOffen} titel={t('verkauf.titel')}>
 	<form method="POST" action="?/verkauft" use:enhance={absenden} class="dialog-form">
 		<p>
-			«{werk.titel}» erhält den Status «Verkauft» und erscheint nicht mehr im Filter «Verfügbar».
+			{t('verkauf.text', { titel: werk.titel })}
 		</p>
 		<Feld
-			label="Verkaufsdatum"
+			label={t('verkauf.datum')}
 			name="verkauftAm"
 			type="date"
 			max={heute()}
@@ -112,22 +119,22 @@
 		/>
 		<div class="button-reihe">
 			<button type="button" class="btn btn-sekundaer" onclick={() => (verkaufOffen = false)}>
-				Abbrechen
+				{t('allg.abbrechen')}
 			</button>
-			<button class="btn btn-primaer" disabled={sendet}>Bestätigen</button>
+			<button class="btn btn-primaer" disabled={sendet}>{t('allg.bestaetigen')}</button>
 		</div>
 	</form>
 </Dialog>
 
-<Dialog bind:offen={loeschenOffen} titel="Werk löschen?">
+<Dialog bind:offen={loeschenOffen} titel={t('loeschen.titel')}>
 	<form method="POST" action="?/loeschen" use:enhance={absenden} class="dialog-form">
-		<p>«{werk.titel}» wird endgültig aus deinem Werkverzeichnis entfernt.</p>
-		{#if form?.aktion === 'loeschen'}<Meldung art="fehler">{form.fehler}</Meldung>{/if}
+		<p>{t('loeschen.text', { titel: werk.titel })}</p>
+		{#if form?.aktion === 'loeschen'}<Meldung art="fehler">{t(form.fehler)}</Meldung>{/if}
 		<div class="button-reihe">
 			<button type="button" class="btn btn-sekundaer" onclick={() => (loeschenOffen = false)}>
-				Abbrechen
+				{t('allg.abbrechen')}
 			</button>
-			<button class="btn btn-gefahr" disabled={sendet}>Löschen</button>
+			<button class="btn btn-gefahr" disabled={sendet}>{t('allg.loeschen')}</button>
 		</div>
 	</form>
 </Dialog>

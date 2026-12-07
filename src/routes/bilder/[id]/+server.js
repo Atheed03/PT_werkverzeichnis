@@ -5,7 +5,7 @@ import { benutzerId } from '#lib/server/benutzer.js';
 /** @type {import('./$types').RequestHandler} */
 export async function GET({ params, locals }) {
 	const bild = await ladeBild(benutzerId(locals), params.id);
-	if (!bild) error(404, 'Bild nicht gefunden.');
+	if (!bild) error(404, 'f.bild_nicht_gefunden');
 	return new Response(/** @type {BodyInit} */ (/** @type {unknown} */ (bild.daten)), {
 		headers: {
 			'content-type': bild.typ,

@@ -20,10 +20,15 @@ Vitest, Deployment auf Netlify (`@sveltejs/adapter-netlify`).
 
 - `src/lib/preis.js` – Preisformel und Formatierung (reine Funktionen, getestet)
 - `src/lib/validierung.js` – Validierung der Formulardaten (reine Funktionen, getestet)
+- `src/lib/bild.js`, `src/lib/darstellung.js` – Foto-Prüfung, Hell/Dunkel
+- `src/lib/i18n/` – Wörterbücher DE/EN und `t()`
+- `src/lib/server/auth.js`, `passwort.js` – Login, Sessions, Passwort-Hashing
+- `src/lib/server/bilder.js` – Fotos in MongoDB
+- `src/hooks.server.js` – Session, Zugriffsschutz, Sprache und Darstellung
 - `src/lib/server/db.js` – Verbindung zu MongoDB; ohne `MONGODB_URI` im Dev-Modus In-Memory-Speicher
 - `src/lib/server/werke.js` – Datenzugriff (Werke, Einstellungen)
 - `src/lib/components/` – UI-Komponenten
-- `src/routes/` – Seiten: `/`, `/werke/neu`, `/werke/[id]`, `/werke/[id]/bearbeiten`, `/rechner`, `/einstellungen`
+- `src/routes/` – Seiten: `/`, `/werke/neu`, `/werke/[id]`, `/werke/[id]/bearbeiten`, `/rechner`, `/einstellungen`, `/login`, `/registrieren`, `/abmelden`, `/sprache`, `/bilder/[id]`
 
 ## Konventionen
 
@@ -31,7 +36,8 @@ Vitest, Deployment auf Netlify (`@sveltejs/adapter-netlify`).
 - Logik als reine Funktionen in `src/lib/`, UI in `src/routes/` und `src/lib/components/`.
 - Formulare mit Form Actions (`+page.server.js`) und `use:enhance`. Validierung immer auch serverseitig.
 - Imports über `#lib/...` mit Dateiendung.
-- UI-Texte auf Deutsch (Schweizer Schreibweise, «ss» statt «ß»), Code und Kommentare auf Englisch.
+- UI-Texte nie fest im Markup: immer `t('schluessel')` aus `#lib/i18n/index.js`, Texte in `src/lib/i18n/de.js` und `en.js` (Deutsch in Schweizer Schreibweise, «ss» statt «ß»). Server und Validierung geben nur Schlüssel zurück (`f.*`). Code und Kommentare auf Englisch.
+- Jede Abfrage in `src/lib/server/` filtert nach `userId` der angemeldeten Person.
 - Gestaltung nach Mockup: Schrift Inter, Akzent `#1F5FAD`, Text `#1A1A1A`, Rand 20 px, Felder 48 px, Buttons 52 px.
 
 ## Preisformel

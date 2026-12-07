@@ -27,11 +27,11 @@ describe('pruefeBild', () => {
 	});
 
 	it('lehnt andere Formate ab', () => {
-		expect(pruefeBild({ type: 'application/pdf', size: 1000 })).toMatch(/Format/);
-		expect(pruefeBild({ type: 'image/gif', size: 1000 })).toMatch(/Format/);
+		expect(pruefeBild({ type: 'application/pdf', size: 1000 })).toBe('f.bild_format');
+		expect(pruefeBild({ type: 'image/gif', size: 1000 })).toBe('f.bild_format');
 	});
 
 	it('lehnt zu grosse Dateien ab', () => {
-		expect(pruefeBild({ type: 'image/jpeg', size: BILD_MAX_BYTES + 1 })).toMatch(/gross/);
+		expect(pruefeBild({ type: 'image/jpeg', size: BILD_MAX_BYTES + 1 })).toBe('f.bild_gross');
 	});
 });

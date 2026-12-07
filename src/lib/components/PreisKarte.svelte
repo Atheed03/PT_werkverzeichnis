@@ -1,10 +1,11 @@
 <script>
+	import { t } from '#lib/i18n/index.js';
 	/** @type {{ label?: string, betrag: string }} */
-	let { label = 'Empfohlener Preis', betrag } = $props();
+	let { label, betrag } = $props();
 </script>
 
 <div class="preiskarte" aria-live="polite">
-	<p class="label">{label}</p>
+	<p class="label">{label ?? t('preis.empfohlen')}</p>
 	<p class="betrag">{betrag}</p>
 </div>
 

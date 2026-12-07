@@ -5,6 +5,7 @@ declare global {
 		// interface Error {}
 		interface Locals {
 			user: import('#lib/server/auth.js').Benutzer | null;
+			sprache: import('#lib/i18n/uebersetze.js').Sprache;
 		}
 		// interface PageData {}
 		// interface PageState {}

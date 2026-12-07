@@ -52,6 +52,10 @@ describe('formatBetrag', () => {
 		expect(formatBetrag(12.5)).toBe('CHF 12.50');
 	});
 
+	it('verwendet im Englischen Kommas als Tausendertrennzeichen', () => {
+		expect(formatBetrag(1150, 'CHF', 'en')).toBe('CHF 1,150');
+	});
+
 	it('unterstützt andere Währungen', () => {
 		expect(formatBetrag(900, 'EUR')).toBe('EUR 900');
 	});
@@ -59,9 +63,9 @@ describe('formatBetrag', () => {
 
 describe('faktorStufe', () => {
 	it('ordnet den Faktor einer Stufe zu', () => {
-		expect(faktorStufe(3)).toBe('Einstieg');
-		expect(faktorStufe(7.5)).toBe('Fortgeschritten');
-		expect(faktorStufe(15)).toBe('Etabliert');
+		expect(faktorStufe(3)).toBe('stufe.einstieg');
+		expect(faktorStufe(7.5)).toBe('stufe.fortgeschritten');
+		expect(faktorStufe(15)).toBe('stufe.etabliert');
 	});
 });
 

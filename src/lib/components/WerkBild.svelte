@@ -1,4 +1,5 @@
 <script>
+	import { t } from '#lib/i18n/index.js';
 	/** @type {{ titel: string, bildId?: string | null, hoehe?: string, verkauft?: boolean, lazy?: boolean }} */
 	let { titel, bildId = null, hoehe = '120px', verkauft = false, lazy = true } = $props();
 	const initiale = $derived(titel.trim().charAt(0).toUpperCase());
@@ -10,7 +11,7 @@
 		class:verkauft
 		style:height={hoehe}
 		src="/bilder/{bildId}"
-		alt="Foto von «{titel}»"
+		alt={t('foto.alt', { titel })}
 		loading={lazy ? 'lazy' : 'eager'}
 		decoding="async"
 	/>

@@ -49,28 +49,29 @@ export function berechnePreis({ breite, hoehe, faktor, material = 0, rundung = 1
 }
 
 /**
- * Formats an amount as Swiss currency, e.g. "CHF 1'150".
+ * Formats an amount, e.g. "CHF 1'150" (German, Swiss style) or "CHF 1,150" (English).
  * @param {number} betrag
  * @param {string} [waehrung]
+ * @param {string} [sprache] 'de' or 'en'
  */
-export function formatBetrag(betrag, waehrung = 'CHF') {
+export function formatBetrag(betrag, waehrung = 'CHF', sprache = 'de') {
 	const n = Number.isFinite(betrag) ? betrag : 0;
 	const ganz = Number.isInteger(n);
 	const [vor, nach] = Math.abs(n)
 		.toFixed(ganz ? 0 : 2)
 		.split('.');
-	const mitTrenner = vor.replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+	const mitTrenner = vor.replace(/\B(?=(\d{3})+(?!\d))/g, sprache === 'en' ? ',' : "'");
 	return `${waehrung} ${n < 0 ? '-' : ''}${mitTrenner}${nach ? '.' + nach : ''}`;
 }
 
 /**
- * Returns the label for a factor value (beginner … established).
+ * Returns the i18n key for the level of a factor (beginner … established).
  * @param {number} faktor
  */
 export function faktorStufe(faktor) {
-	if (faktor < 6) return 'Einstieg';
-	if (faktor < 10) return 'Fortgeschritten';
-	return 'Etabliert';
+	if (faktor < 6) return 'stufe.einstieg';
+	if (faktor < 10) return 'stufe.fortgeschritten';
+	return 'stufe.etabliert';
 }
 
 /**

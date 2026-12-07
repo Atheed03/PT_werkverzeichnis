@@ -1,4 +1,5 @@
 <script>
+	import { t } from '#lib/i18n/index.js';
 	import Kopf from '#lib/components/Kopf.svelte';
 	import WerkKarte from '#lib/components/WerkKarte.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
@@ -8,26 +9,29 @@
 	let { data } = $props();
 
 	const filter = $derived([
-		{ wert: null, label: 'Alle', anzahl: data.anzahl.alle },
-		{ wert: 'verfuegbar', label: 'Verfügbar', anzahl: data.anzahl.verfuegbar },
-		{ wert: 'verkauft', label: 'Verkauft', anzahl: data.anzahl.verkauft }
+		{ wert: null, label: 'werke.filter_alle', anzahl: data.anzahl.alle },
+		{ wert: 'verfuegbar', label: 'status.verfuegbar', anzahl: data.anzahl.verfuegbar },
+		{ wert: 'verkauft', label: 'status.verkauft', anzahl: data.anzahl.verkauft }
 	]);
 
 	const untertitel = $derived(
 		data.anzahl.alle === 0
-			? 'Noch keine Werke erfasst'
-			: `${data.anzahl.alle} ${data.anzahl.alle === 1 ? 'Werk' : 'Werke'} · ${data.anzahl.verfuegbar} verfügbar`
+			? t('werke.keine_erfasst')
+			: t(data.anzahl.alle === 1 ? 'werke.anzahl_eins' : 'werke.anzahl', {
+					anzahl: data.anzahl.alle,
+					verfuegbar: data.anzahl.verfuegbar
+				})
 	);
 </script>
 
-<svelte:head><title>Werke · Werkverzeichnis</title></svelte:head>
+<svelte:head><title>{t('app.titel', { seite: t('werke.titel') })}</title></svelte:head>
 
-<Kopf titel="Werke" {untertitel} gross>
+<Kopf titel={t('werke.titel')} {untertitel} gross>
 	{#snippet aktion()}
 		{#if data.anzahl.alle > 0}
-			<a class="neu" href="/werke/neu" aria-label="Neues Werk erfassen">
+			<a class="neu" href="/werke/neu" aria-label={t('werke.neu_label')}>
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-				Neu
+				{t('werke.neu')}
 			</a>
 		{/if}
 	{/snippet}
@@ -35,11 +39,11 @@
 
 <div class="inhalt">
 	{#if data.meldung === 'verkauft' && data.titel}
-		<Meldung>«{data.titel}» ist als verkauft markiert.</Meldung>
+		<Meldung>{t('meldung.verkauft', { titel: data.titel })}</Meldung>
 	{:else if data.meldung === 'beispieldaten'}
-		<Meldung>Vier Beispielwerke wurden geladen. Du kannst sie jederzeit löschen.</Meldung>
+		<Meldung>{t('meldung.beispieldaten')}</Meldung>
 	{:else if data.meldung === 'geloescht' && data.titel}
-		<Meldung>«{data.titel}» wurde gelöscht.</Meldung>
+		<Meldung>{t('meldung.geloescht', { titel: data.titel })}</Meldung>
 	{/if}
 
 	{#if data.anzahl.alle === 0}
@@ -47,15 +51,15 @@
 			<div class="symbol" aria-hidden="true">
 				<svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5" /></svg>
 			</div>
-			<h2>Noch keine Werke</h2>
-			<p>Erfasse dein erstes Werk mit Foto, Massen und Preis.</p>
-			<a class="btn btn-primaer" href="/werke/neu">Erstes Werk erfassen</a>
+			<h2>{t('werke.leer_titel')}</h2>
+			<p>{t('werke.leer_text')}</p>
+			<a class="btn btn-primaer" href="/werke/neu">{t('werke.erstes')}</a>
 			<form method="POST" action="?/beispieldaten" use:enhance class="beispiel">
-				<button class="btn btn-sekundaer">Beispieldaten laden</button>
+				<button class="btn btn-sekundaer">{t('werke.beispieldaten')}</button>
 			</form>
 		</section>
 	{:else}
-		<nav class="chips" aria-label="Nach Status filtern">
+		<nav class="chips" aria-label={t('werke.filter_label')}>
 			{#each filter as f (f.label)}
 				<a
 					href={f.wert ? `/?status=${f.wert}` : '/'}
@@ -63,14 +67,14 @@
 					aria-current={data.status === f.wert ? 'true' : undefined}
 					data-sveltekit-noscroll
 				>
-					{f.label} <span>{f.anzahl}</span>
+					{t(f.label)} <span>{f.anzahl}</span>
 				</a>
 			{/each}
 		</nav>
 
 		{#if data.werke.length === 0}
 			<p class="keine">
-				{data.status === 'verkauft' ? 'Noch kein Werk verkauft.' : 'Alle Werke sind verkauft.'}
+				{t(data.status === 'verkauft' ? 'werke.keins_verkauft' : 'werke.alle_verkauft')}
 			</p>
 		{:else}
 			<ul class="raster">

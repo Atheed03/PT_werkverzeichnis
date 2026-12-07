@@ -14,7 +14,7 @@ export const actions = {
 			return fail(400, {
 				email: werte.email,
 				fehler: {},
-				meldung: 'E-Mail oder Passwort ist falsch.'
+				meldung: 'f.login_falsch'
 			});
 		}
 		const { token, ablauf } = await erstelleSession(userId);

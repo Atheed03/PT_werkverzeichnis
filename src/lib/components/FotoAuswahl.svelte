@@ -1,4 +1,5 @@
 <script>
+	import { t } from '#lib/i18n/index.js';
 	import { onDestroy } from 'svelte';
 	import { zielGroesse, BILD_TYPEN } from '#lib/bild.js';
 
@@ -43,7 +44,7 @@
 		lokalerFehler = '';
 		if (!datei) return;
 		if (!BILD_TYPEN.includes(datei.type)) {
-			lokalerFehler = 'Bitte wähle ein Foto im Format JPEG, PNG oder WebP.';
+			lokalerFehler = 'f.bild_format';
 			feld.value = '';
 			return;
 		}
@@ -80,13 +81,13 @@
 </script>
 
 <div class="foto-feld">
-	<span class="label" id="{id}-label">Foto <small>(optional)</small></span>
+	<span class="label" id="{id}-label">{t('foto.label')} <small>{t('allg.optional')}</small></span>
 	{#if anzeige}
 		<div class="vorschau">
-			<img src={anzeige} alt="Vorschau des Fotos" />
+			<img src={anzeige} alt={t('foto.vorschau')} />
 			<div class="aktionen">
-				<label for={id} class="mini">Ändern</label>
-				<button type="button" class="mini" onclick={entfernen}>Entfernen</button>
+				<label for={id} class="mini">{t('foto.aendern')}</label>
+				<button type="button" class="mini" onclick={entfernen}>{t('foto.entfernen')}</button>
 			</div>
 		</div>
 	{:else}
@@ -94,7 +95,7 @@
 			<svg viewBox="0 0 24 24" aria-hidden="true">
 				<path d="M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
 			</svg>
-			<span>{verarbeitet ? 'Foto wird vorbereitet …' : 'Foto aufnehmen oder auswählen'}</span>
+			<span>{t(verarbeitet ? 'foto.vorbereiten' : 'foto.waehlen')}</span>
 		</label>
 	{/if}
 	<input
@@ -108,7 +109,7 @@
 		onchange={gewaehlt}
 	/>
 	<input type="hidden" name="bildEntfernen" value={entfernt ? '1' : ''} />
-	{#if fehler || lokalerFehler}<p class="fehler" role="alert">{lokalerFehler || fehler}</p>{/if}
+	{#if fehler || lokalerFehler}<p class="fehler" role="alert">{t(lokalerFehler || fehler)}</p>{/if}
 </div>
 
 <style>
