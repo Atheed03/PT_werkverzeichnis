@@ -26,7 +26,7 @@
 		max-width: 480px;
 		min-height: 100dvh;
 		margin: 0 auto;
-		background: #fff;
-		box-shadow: 0 0 0 1px #e6e6e2;
+		background: var(--flaeche);
+		box-shadow: 0 0 0 1px var(--rand-hell);
 	}
 </style>

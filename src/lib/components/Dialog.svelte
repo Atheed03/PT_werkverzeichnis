@@ -28,6 +28,7 @@
 		border-radius: 16px;
 		padding: 24px;
 		color: var(--text);
+		background: var(--flaeche);
 	}
 	dialog::backdrop {
 		background: rgb(20 20 18 / 0.5);

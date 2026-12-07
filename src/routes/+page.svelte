@@ -91,7 +91,7 @@
 		padding: 0 14px 0 10px;
 		border-radius: 999px;
 		background: var(--akzent);
-		color: #fff;
+		color: var(--auf-akzent);
 		font-weight: 600;
 		font-size: 14px;
 		text-decoration: none;

@@ -31,7 +31,7 @@
 	.platzhalter {
 		display: grid;
 		place-items: center;
-		color: #b9b9b3;
+		color: var(--platzhalter);
 		font-size: 32px;
 		font-weight: 600;
 	}

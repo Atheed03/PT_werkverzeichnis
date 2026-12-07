@@ -176,7 +176,7 @@
 		border-radius: 999px;
 		border: none;
 		background: rgb(255 255 255 / 0.92);
-		color: var(--text);
+		color: #1a1a1a;
 		font-size: 13px;
 		font-weight: 600;
 		display: inline-flex;
