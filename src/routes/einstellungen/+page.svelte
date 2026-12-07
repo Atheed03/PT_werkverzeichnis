@@ -5,6 +5,7 @@
 	import Feld from '#lib/components/Feld.svelte';
 	import FaktorSlider from '#lib/components/FaktorSlider.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
+	import Auswahlgruppe from '#lib/components/Auswahlgruppe.svelte';
 	import { RUNDUNGEN, WAEHRUNGEN } from '#lib/validierung.js';
 
 	/** @type {import('./$types').PageProps} */
@@ -15,6 +16,17 @@
 	let waehrung = $state(start.waehrung);
 	let rundung = $state(String(start.rundung));
 	let speichert = $state(false);
+	let design = $state(untrack(() => data.design));
+
+	/** @type {HTMLFormElement | undefined} */
+	let designForm = $state();
+
+	/** @param {string} wert */
+	function designGewaehlt(wert) {
+		// apply immediately, the server stores the choice in a cookie
+		document.documentElement.dataset.design = wert;
+		designForm?.requestSubmit();
+	}
 	/** @type {Record<string,string>} */
 	const fehler = $derived(form?.fehler ?? {});
 </script>
@@ -25,6 +37,7 @@
 
 <form
 	method="POST"
+	action="?/speichern"
 	class="inhalt formular"
 	use:enhance={() => {
 		speichert = true;
@@ -73,6 +86,30 @@
 	</button>
 </form>
 
+<form
+	method="POST"
+	action="?/darstellung"
+	class="bereich"
+	bind:this={designForm}
+	use:enhance={() =>
+		async ({ update }) => {
+			await update({ reset: false, invalidateAll: false });
+		}}
+>
+	<Auswahlgruppe
+		label="Darstellung"
+		name="design"
+		bind:value={design}
+		optionen={[
+			{ wert: 'hell', label: 'Hell' },
+			{ wert: 'dunkel', label: 'Dunkel' },
+			{ wert: 'system', label: 'System' }
+		]}
+		onchange={designGewaehlt}
+	/>
+	<noscript><button class="btn btn-sekundaer">Übernehmen</button></noscript>
+</form>
+
 <section class="konto" aria-labelledby="konto-titel">
 	<h2 id="konto-titel">Konto</h2>
 	<p><strong>{data.user?.name}</strong><br />{data.user?.email}</p>
@@ -85,8 +122,13 @@
 	.formular {
 		padding-bottom: 28px;
 	}
+	.bereich {
+		margin: 0 var(--seitenrand) 24px;
+		padding-top: 20px;
+		border-top: 1px solid var(--rand-hell);
+	}
 	.konto {
-		margin: -4px var(--seitenrand) calc(var(--nav-hoehe) + 24px);
+		margin: 0 var(--seitenrand) calc(var(--nav-hoehe) + 24px);
 		padding-top: 20px;
 		border-top: 1px solid var(--rand-hell);
 		display: flex;

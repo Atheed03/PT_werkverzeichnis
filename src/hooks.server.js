@@ -1,5 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import { ladeSession, SESSION_COOKIE } from '#lib/server/auth.js';
+import { DESIGN_COOKIE, gueltigesDesign } from '#lib/darstellung.js';
 
 /** Pages that can be opened without being signed in. */
 const OEFFENTLICH = ['/login', '/registrieren'];
@@ -19,5 +20,9 @@ export async function handle({ event, resolve }) {
 	}
 	if (event.locals.user && oeffentlich) redirect(303, '/');
 
-	return resolve(event);
+	// set the chosen appearance on <html> already on the server, so the page does not flash
+	const design = gueltigesDesign(event.cookies.get(DESIGN_COOKIE));
+	return resolve(event, {
+		transformPageChunk: ({ html }) => html.replace('%design%', design)
+	});
 }
