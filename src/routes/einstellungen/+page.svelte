@@ -25,7 +25,7 @@
 
 <form
 	method="POST"
-	class="inhalt"
+	class="inhalt formular"
 	use:enhance={() => {
 		speichert = true;
 		return async ({ update }) => {
@@ -73,7 +73,39 @@
 	</button>
 </form>
 
+<section class="konto" aria-labelledby="konto-titel">
+	<h2 id="konto-titel">Konto</h2>
+	<p><strong>{data.user?.name}</strong><br />{data.user?.email}</p>
+	<form method="POST" action="/abmelden">
+		<button class="btn btn-sekundaer">Abmelden</button>
+	</form>
+</section>
+
 <style>
+	.formular {
+		padding-bottom: 28px;
+	}
+	.konto {
+		margin: -4px var(--seitenrand) calc(var(--nav-hoehe) + 24px);
+		padding-top: 20px;
+		border-top: 1px solid var(--rand-hell);
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.konto h2 {
+		font-size: 17px;
+		font-weight: 600;
+	}
+	.konto p {
+		font-size: 14px;
+		color: var(--text-grau);
+		line-height: 1.5;
+	}
+	.konto p strong {
+		color: var(--text);
+		font-weight: 500;
+	}
 	.info {
 		background: var(--akzent-hell);
 		border-radius: var(--radius);

@@ -159,3 +159,45 @@ function masse(feld, name, wert, fehler) {
 	else if (wert <= 0 || wert > 1000)
 		fehler[feld] = `Die ${name} muss zwischen 1 und 1000 cm liegen.`;
 }
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const PASSWORT_MIN = 8;
+
+/**
+ * Validates the registration form. The e-mail is normalised to lower case.
+ * @param {FormData} eingabe
+ */
+export function validiereRegistrierung(eingabe) {
+	/** @type {Fehler} */
+	const fehler = {};
+	const name = String(eingabe.get('name') ?? '').trim();
+	const email = String(eingabe.get('email') ?? '')
+		.trim()
+		.toLowerCase();
+	const passwort = String(eingabe.get('passwort') ?? '');
+
+	if (!name) fehler.name = 'Bitte gib deinen Namen ein.';
+	else if (name.length > 60) fehler.name = 'Der Name darf höchstens 60 Zeichen lang sein.';
+	if (!EMAIL.test(email)) fehler.email = 'Bitte gib eine gültige E-Mail-Adresse ein.';
+	if (passwort.length < PASSWORT_MIN)
+		fehler.passwort = `Das Passwort muss mindestens ${PASSWORT_MIN} Zeichen lang sein.`;
+	else if (passwort.length > 200) fehler.passwort = 'Das Passwort ist zu lang.';
+
+	return { werte: { name, email, passwort }, fehler, ok: Object.keys(fehler).length === 0 };
+}
+
+/**
+ * Validates the login form.
+ * @param {FormData} eingabe
+ */
+export function validiereAnmeldung(eingabe) {
+	/** @type {Fehler} */
+	const fehler = {};
+	const email = String(eingabe.get('email') ?? '')
+		.trim()
+		.toLowerCase();
+	const passwort = String(eingabe.get('passwort') ?? '');
+	if (!email) fehler.email = 'Bitte gib deine E-Mail-Adresse ein.';
+	if (!passwort) fehler.passwort = 'Bitte gib dein Passwort ein.';
+	return { werte: { email, passwort }, fehler, ok: Object.keys(fehler).length === 0 };
+}

@@ -1,10 +1,15 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { validiereWerk } from '#lib/validierung.js';
 import { erstelleWerk, listeWerke, ladeEinstellungen } from '#lib/server/werke.js';
+import { benutzerId } from '#lib/server/benutzer.js';
 
 /** @type {import('./$types').PageServerLoad} */
-export async function load({ url }) {
-	const [einstellungen, vergleich] = await Promise.all([ladeEinstellungen(), listeWerke()]);
+export async function load({ url, locals }) {
+	const userId = benutzerId(locals);
+	const [einstellungen, vergleich] = await Promise.all([
+		ladeEinstellungen(userId),
+		listeWerke(userId)
+	]);
 	/** @type {Record<string, string>} */
 	const vorlage = {};
 	for (const key of ['breite', 'hoehe', 'faktor', 'material']) {
@@ -16,14 +21,14 @@ export async function load({ url }) {
 
 /** @type {import('./$types').Actions} */
 export const actions = {
-	default: async ({ request }) => {
+	default: async ({ request, locals }) => {
 		const daten = await request.formData();
 		const { werte, fehler, ok } = validiereWerk(daten);
 		if (!ok) return fail(400, { werte, fehler });
 
 		let id;
 		try {
-			id = await erstelleWerk(werte);
+			id = await erstelleWerk(benutzerId(locals), werte);
 		} catch (e) {
 			console.error(e);
 			return fail(500, {

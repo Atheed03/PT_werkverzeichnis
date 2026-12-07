@@ -4,8 +4,8 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import BottomNav from '#lib/components/BottomNav.svelte';
 
-	/** @type {{children: import('svelte').Snippet}} */
-	let { children } = $props();
+	/** @type {import('./$types').LayoutProps} */
+	let { children, data } = $props();
 </script>
 
 <svelte:head>
@@ -17,7 +17,7 @@
 	<main>
 		{@render children()}
 	</main>
-	<BottomNav />
+	{#if data.user}<BottomNav />{/if}
 </div>
 
 <style>

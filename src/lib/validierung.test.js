@@ -4,7 +4,9 @@ import {
 	validiereWerk,
 	validiereSchritt1,
 	validiereEinstellungen,
-	validiereVerkaufsdatum
+	validiereVerkaufsdatum,
+	validiereRegistrierung,
+	validiereAnmeldung
 } from './validierung.js';
 
 const gueltig = {
@@ -116,5 +118,34 @@ describe('validiereVerkaufsdatum', () => {
 		expect(validiereVerkaufsdatum('2026-11-26', heute).fehler).toMatch(/Zukunft/);
 		expect(validiereVerkaufsdatum('25.11.2026', heute).fehler).toBeDefined();
 		expect(validiereVerkaufsdatum(null, heute).fehler).toBeDefined();
+	});
+});
+
+describe('validiereRegistrierung', () => {
+	/** @param {Record<string,string>} o */
+	const fd = (o) => {
+		const f = new FormData();
+		for (const [k, v] of Object.entries(o)) f.set(k, v);
+		return f;
+	};
+
+	it('akzeptiert gültige Angaben und normalisiert die E-Mail', () => {
+		const r = validiereRegistrierung(
+			fd({ name: ' Kia ', email: ' Kia@Example.CH ', passwort: 'sicher123' })
+		);
+		expect(r.ok).toBe(true);
+		expect(r.werte).toEqual({ name: 'Kia', email: 'kia@example.ch', passwort: 'sicher123' });
+	});
+
+	it('verlangt Name, gültige E-Mail und mindestens 8 Zeichen Passwort', () => {
+		const r = validiereRegistrierung(fd({ name: '', email: 'kia@', passwort: 'kurz' }));
+		expect(Object.keys(r.fehler).sort()).toEqual(['email', 'name', 'passwort']);
+	});
+});
+
+describe('validiereAnmeldung', () => {
+	it('verlangt E-Mail und Passwort', () => {
+		const f = new FormData();
+		expect(Object.keys(validiereAnmeldung(f).fehler).sort()).toEqual(['email', 'passwort']);
 	});
 });

@@ -2,6 +2,7 @@
 	import Kopf from '#lib/components/Kopf.svelte';
 	import WerkKarte from '#lib/components/WerkKarte.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
+	import { enhance } from '$app/forms';
 
 	/** @type {import('./$types').PageProps} */
 	let { data } = $props();
@@ -35,6 +36,8 @@
 <div class="inhalt">
 	{#if data.meldung === 'verkauft' && data.titel}
 		<Meldung>«{data.titel}» ist als verkauft markiert.</Meldung>
+	{:else if data.meldung === 'beispieldaten'}
+		<Meldung>Vier Beispielwerke wurden geladen. Du kannst sie jederzeit löschen.</Meldung>
 	{:else if data.meldung === 'geloescht' && data.titel}
 		<Meldung>«{data.titel}» wurde gelöscht.</Meldung>
 	{/if}
@@ -47,6 +50,9 @@
 			<h2>Noch keine Werke</h2>
 			<p>Erfasse dein erstes Werk mit Foto, Massen und Preis.</p>
 			<a class="btn btn-primaer" href="/werke/neu">Erstes Werk erfassen</a>
+			<form method="POST" action="?/beispieldaten" use:enhance class="beispiel">
+				<button class="btn btn-sekundaer">Beispieldaten laden</button>
+			</form>
 		</section>
 	{:else}
 		<nav class="chips" aria-label="Nach Status filtern">
@@ -171,6 +177,9 @@
 	.leer h2 {
 		font-size: 20px;
 		font-weight: 600;
+	}
+	.beispiel {
+		width: 100%;
 	}
 	.leer p {
 		color: var(--text-grau);

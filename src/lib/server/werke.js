@@ -63,41 +63,6 @@ function objectId(id) {
 }
 
 /**
- * Lists works, newest first. Optional status filter.
- * @param {Status | null} [status]
- * @returns {Promise<Werk[]>}
- */
-export async function listeWerke(status = null) {
-	const col = await werkeCollection();
-	const docs = await col
-		.find(status ? { status } : {})
-		.sort({ erstelltAm: -1 })
-		.toArray();
-	return docs.map(toWerk);
-}
-
-/** @returns {Promise<{ alle: number, verfuegbar: number, verkauft: number }>} */
-export async function zaehleWerke() {
-	const col = await werkeCollection();
-	const [alle, verfuegbar] = await Promise.all([
-		col.countDocuments({}),
-		col.countDocuments({ status: 'verfuegbar' })
-	]);
-	return { alle, verfuegbar, verkauft: alle - verfuegbar };
-}
-
-/**
- * @param {string} id
- * @returns {Promise<Werk | null>}
- */
-export async function ladeWerk(id) {
-	const _id = objectId(id);
-	if (!_id) return null;
-	const doc = await (await werkeCollection()).findOne({ _id });
-	return doc ? toWerk(doc) : null;
-}
-
-/**
  * @param {import('#lib/validierung.js').WerkDaten} daten
  * @param {number} rundung
  */
@@ -105,16 +70,63 @@ function mitPreis(daten, rundung) {
 	return { ...daten, preis: berechnePreis({ ...daten, rundung }).total };
 }
 
+// All functions take the userId of the signed-in user as first argument.
+// Every query filters by userId, so a user can never read or change works of someone else.
+
 /**
+ * Lists the works of a user, newest first. Optional status filter.
+ * @param {string} userId
+ * @param {Status | null} [status]
+ * @returns {Promise<Werk[]>}
+ */
+export async function listeWerke(userId, status = null) {
+	const docs = await (
+		await werkeCollection()
+	)
+		.find(status ? { userId, status } : { userId })
+		.sort({ erstelltAm: -1 })
+		.toArray();
+	return docs.map(toWerk);
+}
+
+/**
+ * @param {string} userId
+ * @returns {Promise<{ alle: number, verfuegbar: number, verkauft: number }>}
+ */
+export async function zaehleWerke(userId) {
+	const col = await werkeCollection();
+	const [alle, verfuegbar] = await Promise.all([
+		col.countDocuments({ userId }),
+		col.countDocuments({ userId, status: 'verfuegbar' })
+	]);
+	return { alle, verfuegbar, verkauft: alle - verfuegbar };
+}
+
+/**
+ * Loads a work. Returns null if it does not exist or belongs to someone else.
+ * @param {string} userId
+ * @param {string} id
+ * @returns {Promise<Werk | null>}
+ */
+export async function ladeWerk(userId, id) {
+	const _id = objectId(id);
+	if (!_id) return null;
+	const doc = await (await werkeCollection()).findOne({ _id, userId });
+	return doc ? toWerk(doc) : null;
+}
+
+/**
+ * @param {string} userId
  * @param {import('#lib/validierung.js').WerkDaten} daten
  * @returns {Promise<string>} id of the new work
  */
-export async function erstelleWerk(daten) {
-	const { rundung } = await ladeEinstellungen();
+export async function erstelleWerk(userId, daten) {
+	const { rundung } = await ladeEinstellungen(userId);
 	const res = await (
 		await werkeCollection()
 	).insertOne({
 		...mitPreis(daten, rundung),
+		userId,
 		status: 'verfuegbar',
 		verkauftAm: null,
 		erstelltAm: new Date()
@@ -123,49 +135,60 @@ export async function erstelleWerk(daten) {
 }
 
 /**
+ * @param {string} userId
  * @param {string} id
  * @param {import('#lib/validierung.js').WerkDaten} daten
  * @returns {Promise<boolean>} false if the work does not exist
  */
-export async function aktualisiereWerk(id, daten) {
+export async function aktualisiereWerk(userId, id, daten) {
 	const _id = objectId(id);
 	if (!_id) return false;
-	const { rundung } = await ladeEinstellungen();
+	const { rundung } = await ladeEinstellungen(userId);
 	const res = await (
 		await werkeCollection()
-	).updateOne({ _id }, { $set: { ...mitPreis(daten, rundung), geaendertAm: new Date() } });
+	).updateOne({ _id, userId }, { $set: { ...mitPreis(daten, rundung), geaendertAm: new Date() } });
 	return res.matchedCount === 1;
 }
 
 /**
+ * @param {string} userId
  * @param {string} id
  * @param {Status} status
  * @param {string | null} [verkauftAm]
  */
-export async function setzeStatus(id, status, verkauftAm = null) {
+export async function setzeStatus(userId, id, status, verkauftAm = null) {
 	const _id = objectId(id);
 	if (!_id) return false;
 	const res = await (
 		await werkeCollection()
-	).updateOne({ _id }, { $set: { status, verkauftAm: status === 'verkauft' ? verkauftAm : null } });
+	).updateOne(
+		{ _id, userId },
+		{ $set: { status, verkauftAm: status === 'verkauft' ? verkauftAm : null } }
+	);
 	return res.matchedCount === 1;
 }
 
-/** @param {string} id */
-export async function loescheWerk(id) {
+/**
+ * @param {string} userId
+ * @param {string} id
+ */
+export async function loescheWerk(userId, id) {
 	const _id = objectId(id);
 	if (!_id) return false;
-	const res = await (await werkeCollection()).deleteOne({ _id });
+	const res = await (await werkeCollection()).deleteOne({ _id, userId });
 	return res.deletedCount === 1;
 }
 
-/** @returns {Promise<Einstellungen>} */
-export async function ladeEinstellungen() {
+/**
+ * @param {string} userId
+ * @returns {Promise<Einstellungen>}
+ */
+export async function ladeEinstellungen(userId) {
 	const doc = await (
 		await getDb()
 	)
 		.collection('einstellungen')
-		.findOne({ _id: /** @type {any} */ ('app') });
+		.findOne({ _id: /** @type {any} */ (userId) });
 	return {
 		standardfaktor: doc?.standardfaktor ?? STANDARD_EINSTELLUNGEN.standardfaktor,
 		waehrung: doc?.waehrung ?? STANDARD_EINSTELLUNGEN.waehrung,
@@ -173,11 +196,85 @@ export async function ladeEinstellungen() {
 	};
 }
 
-/** @param {Einstellungen} werte */
-export async function speichereEinstellungen(werte) {
+/**
+ * @param {string} userId
+ * @param {Einstellungen} werte
+ */
+export async function speichereEinstellungen(userId, werte) {
 	await (
 		await getDb()
 	)
 		.collection('einstellungen')
-		.updateOne({ _id: /** @type {any} */ ('app') }, { $set: werte }, { upsert: true });
+		.updateOne({ _id: /** @type {any} */ (userId) }, { $set: werte }, { upsert: true });
+}
+
+/**
+ * Example works for a quick start and for usability tests.
+ * @type {Array<import('#lib/validierung.js').WerkDaten & { status: Status, verkauftAm: string | null }>}
+ */
+const BEISPIELE = [
+	{
+		titel: 'Morgenlicht',
+		technik: 'Acryl',
+		breite: 60,
+		hoehe: 80,
+		jahr: 2026,
+		faktor: 7.5,
+		material: 100,
+		status: 'verfuegbar',
+		verkauftAm: null
+	},
+	{
+		titel: 'Rheinufer',
+		technik: 'Öl',
+		breite: 50,
+		hoehe: 70,
+		jahr: 2025,
+		faktor: 6,
+		material: 80,
+		status: 'verkauft',
+		verkauftAm: '2026-10-12'
+	},
+	{
+		titel: 'Stille Stunde',
+		technik: 'Acryl',
+		breite: 80,
+		hoehe: 100,
+		jahr: 2025,
+		faktor: 7,
+		material: 150,
+		status: 'verfuegbar',
+		verkauftAm: null
+	},
+	{
+		titel: 'Fragment III',
+		technik: 'Mischtechnik',
+		breite: 30,
+		hoehe: 40,
+		jahr: 2026,
+		faktor: 8,
+		material: 40,
+		status: 'verfuegbar',
+		verkauftAm: null
+	}
+];
+
+/**
+ * Inserts example works for a user, only if the user has no works yet.
+ * @param {string} userId
+ * @returns {Promise<number>} number of inserted works
+ */
+export async function ladeBeispieldaten(userId) {
+	const col = await werkeCollection();
+	if ((await col.countDocuments({ userId })) > 0) return 0;
+	const { rundung } = await ladeEinstellungen(userId);
+	const jetzt = Date.now();
+	for (const [i, beispiel] of BEISPIELE.entries()) {
+		await col.insertOne({
+			...mitPreis(beispiel, rundung),
+			userId,
+			erstelltAm: new Date(jetzt - i * 60_000)
+		});
+	}
+	return BEISPIELE.length;
 }
