@@ -79,3 +79,22 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 - Playwright-Durchlauf mit zwei Konten: Konto B sieht die Werke von A nicht und bekommt beim direkten Aufruf der URL eine 404-Seite. Doppelte E-Mail, falsches Passwort und Weiterleitung nach dem Login geprüft.
 
 **Offen:** Werke, die vor dem Login-Feature ohne `userId` gespeichert wurden, sind nach dem Update nicht mehr sichtbar (Testdaten aus Übung 11). Kein Passwort-Reset per E-Mail (bewusst weggelassen, kein Mailversand im Prototyp).
+
+### 07.12.2026 – Foto-Upload (Issue #3)
+
+**Auftrag an den Agent:** Foto pro Werk hochladen, ersetzen und entfernen, nur für die Besitzerin sichtbar.
+
+**Was der Agent gemacht hat:**
+- `src/lib/bild.js`: Zielgrösse fürs Verkleinern und Prüfung von Format und Grösse (mit Tests).
+- `src/lib/components/FotoAuswahl.svelte`: Auswahl über Kamera oder Galerie, Vorschau, Ändern/Entfernen. Das Foto wird im Browser auf max. 1600 px verkleinert, bevor es hochgeladen wird.
+- `src/lib/server/bilder.js`: Speichern in MongoDB (Collection `bilder`), Laden nur mit passender `userId`.
+- `src/routes/bilder/[id]/+server.js`: liefert das Bild aus, mit langem Browser-Cache (neues Foto = neue ID).
+- Altes Foto wird beim Ersetzen, Entfernen und beim Löschen des Werks mitgelöscht.
+
+**Wie geprüft:**
+- 7 neue Unit-Tests (total 44).
+- Playwright: 3000 × 4000 px JPEG (1.36 MB) wird auf 1200 × 1600 px (0.24 MB) verkleinert. Ersetzen durch PNG, altes Bild danach 404. Fremdes Konto bekommt 404, nicht angemeldet wird auf Login umgeleitet. Textdatei wird mit Meldung abgelehnt.
+
+**Was nicht funktioniert hat:** Beim ersten Test wurde das Foto nicht verkleinert. Ursache: Nach dem ersten `await` ist `event.currentTarget` im Browser `null`, die verkleinerte Datei konnte nicht ins Feld geschrieben werden, und der Code ist still auf das Original zurückgefallen. Der Agent hat das an der unveränderten Dateigrösse im Test erkannt und die Referenz aufs Eingabefeld vor dem `await` gespeichert.
+
+**Bewusste Entscheidung:** Fotos in MongoDB statt in einem separaten Speicher (z. B. Netlify Blobs), damit lokal und online dieselbe Lösung läuft. Für einen Prototyp mit wenigen Hundert Fotos reicht das Gratis-Kontingent von Atlas (512 MB).

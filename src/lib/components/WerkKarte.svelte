@@ -8,7 +8,7 @@
 </script>
 
 <a class="karte" href="/werke/{werk.id}">
-	<WerkBild titel={werk.titel} verkauft={werk.status === 'verkauft'} />
+	<WerkBild titel={werk.titel} bildId={werk.bildId} verkauft={werk.status === 'verkauft'} />
 	<div class="info">
 		<h2>{werk.titel}</h2>
 		<p class="masse">
