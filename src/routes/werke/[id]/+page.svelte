@@ -54,7 +54,13 @@
 		<Meldung>{meldungen[data.meldung]}</Meldung>
 	{/if}
 
-	<WerkBild titel={werk.titel} hoehe="230px" verkauft={werk.status === 'verkauft'} />
+	<WerkBild
+		titel={werk.titel}
+		bildId={werk.bildId}
+		lazy={false}
+		hoehe="230px"
+		verkauft={werk.status === 'verkauft'}
+	/>
 
 	<section class="werkinfo">
 		<div class="titelzeile">

@@ -3,6 +3,7 @@
 	import { enhance } from '$app/forms';
 	import Kopf from './Kopf.svelte';
 	import Feld from './Feld.svelte';
+	import FotoAuswahl from './FotoAuswahl.svelte';
 	import FaktorSlider from './FaktorSlider.svelte';
 	import PreisKarte from './PreisKarte.svelte';
 	import Aufschluesselung from './Aufschluesselung.svelte';
@@ -80,7 +81,7 @@
 
 	/** @param {Record<string,string>} f */
 	function hatSchritt1Fehler(f) {
-		return ['titel', 'breite', 'hoehe', 'jahr'].some((k) => k in f);
+		return ['bild', 'titel', 'breite', 'hoehe', 'jahr'].some((k) => k in f);
 	}
 
 	function weiter() {
@@ -115,6 +116,7 @@
 
 <form
 	method="POST"
+	enctype="multipart/form-data"
 	novalidate
 	use:enhance={() => {
 		speichert = true;
@@ -129,12 +131,7 @@
 	}}
 >
 	<div class="inhalt" hidden={schritt !== 1}>
-		<div class="foto" aria-hidden="true">
-			<svg viewBox="0 0 24 24">
-				<path d="M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
-			</svg>
-			<span>Foto-Upload folgt in einer späteren Version</span>
-		</div>
+		<FotoAuswahl bildId={werk?.bildId} fehler={fehler.bild} />
 		<Feld
 			label="Titel"
 			name="titel"
@@ -219,25 +216,6 @@
 </form>
 
 <style>
-	.foto {
-		height: 120px;
-		border: 1.5px dashed var(--rand);
-		border-radius: var(--radius);
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
-		color: var(--text-grau);
-		font-size: 13px;
-	}
-	.foto svg {
-		width: 26px;
-		height: 26px;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.5;
-	}
 	.zwei {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
