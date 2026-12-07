@@ -117,31 +117,114 @@ Dokumentiert hier Erweiterungen über den Mindestumfang hinaus. Ordnet jede Erwe
 ### 4.1 Software-Erweiterungen
 Hierzu gehören zusätzliche Funktionen und technische Verbesserungen am Prototyp.
 
-#### 4.1.1 [Titel der Erweiterung]
-- **Beschreibung & Nutzen:** _[Was wurde erweitert und welchen Mehrwert bietet es?]_
-- **Abgrenzung zum Mindestumfang:** _[Was geht konkret über die verbindlichen Anforderungen hinaus?]_
-- **Umsetzung:** _[Wie und wo wurde die Erweiterung umgesetzt?]_
-- **Nachweise:** _[Screenshot(s) mit Erläuterung; Referenzen auf die relevanten Codestellen; gegebenenfalls weitere Belege]_
-- **Bezug zur Evaluation:** _[Wurde die Erweiterung aus der Evaluation abgeleitet? Falls ja: auf die betreffende Beobachtung bzw. das Issue verweisen. Andernfalls: «Nein».]_
+#### 4.1.1 Login mit eigenem Werkverzeichnis pro Person
+- **Beschreibung & Nutzen:** Künstler:innen registrieren sich mit Name, E-Mail und Passwort und sehen danach nur ihre eigenen Werke, Preise, Fotos und Einstellungen. Ohne Login hätte jede Person mit dem Link alle Werke und Preise sehen und ändern können. Für ein Verzeichnis mit Verkaufspreisen ist das nicht tragbar. Neue Konten können im Leerzustand «Beispieldaten laden», um die App sofort auszuprobieren (auch für die Usability-Tests).
+- **Abgrenzung zum Mindestumfang:** Der Mindestumfang verlangt, dass Daten erfasst und bearbeitet werden können. Benutzerkonten, Sessions, Zugriffsschutz und Datentrennung zwischen Personen gehen darüber hinaus.
+- **Umsetzung:**
+  - Passwörter werden mit `scrypt` aus `node:crypto` und zufälligem Salt gehasht und in konstanter Zeit verglichen ([`src/lib/server/passwort.js`](src/lib/server/passwort.js)).
+  - Sessions liegen in MongoDB. Gespeichert wird nur der SHA-256-Hash des Tokens, abgelaufene Sessions löscht MongoDB über einen TTL-Index ([`src/lib/server/auth.js`](src/lib/server/auth.js), `ensureIndexes` in [`src/lib/server/db.js`](src/lib/server/db.js)).
+  - Cookie `httpOnly`, `secure` und `SameSite=Lax` ([`src/lib/server/session-cookie.js`](src/lib/server/session-cookie.js)).
+  - [`src/hooks.server.js`](src/hooks.server.js) lädt die Session bei jeder Anfrage, leitet nicht angemeldete Personen auf `/login` um und merkt sich die Zielseite (nur interne Pfade, kein Open Redirect).
+  - Jede Datenbankabfrage filtert nach `userId` ([`src/lib/server/werke.js`](src/lib/server/werke.js)). Ein fremdes Werk ergibt auch über die direkte URL eine 404-Seite.
+  - Seiten: [`/login`](src/routes/login), [`/registrieren`](src/routes/registrieren), [`/abmelden`](src/routes/abmelden); Beispieldaten: `ladeBeispieldaten` in `werke.js`.
+  - Umgesetzt in PR [#9](https://github.com/Atheed03/PT_werkverzeichnis/pull/9), Issue [#2](https://github.com/Atheed03/PT_werkverzeichnis/issues/2).
+- **Nachweise:**
+
+  | Anmelden | Nach «Beispieldaten laden» | Fremdes Werk per URL |
+  |---|---|---|
+  | ![Login](docs/screenshots/login.png) | ![Werke mit Beispieldaten](docs/screenshots/werke-beispieldaten.png) | ![404](docs/screenshots/fremdes-werk-404.png) |
+
+  Rechts: Konto B ruft die URL eines Werks von Konto A auf und erhält «Nicht gefunden». Tests: [`src/lib/server/passwort.test.js`](src/lib/server/passwort.test.js), Registrierung/Anmeldung in [`src/lib/validierung.test.js`](src/lib/validierung.test.js).
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.1.2 Foto-Upload pro Werk
+- **Beschreibung & Nutzen:** Zu jedem Werk kann ein Foto aufgenommen oder ausgewählt werden. Es erscheint in der Übersicht und im Werkdetail und kann beim Bearbeiten geändert oder entfernt werden. Künstler:innen erkennen ihre Werke über das Bild schneller als über den Titel. Im Referenz-Mockup war das Foto bereits als optionales Feld vorgesehen.
+- **Abgrenzung zum Mindestumfang:** Datei-Upload, Bildverarbeitung im Browser und geschützte Auslieferung gehören nicht zum Mindestumfang.
+- **Umsetzung:**
+  - Das Foto wird im Browser auf maximal 1600 px verkleinert (Canvas, JPEG), bevor es hochgeladen wird ([`src/lib/components/FotoAuswahl.svelte`](src/lib/components/FotoAuswahl.svelte), `verkleinern`). Ein Handyfoto mit 1.4 MB wird so zu ca. 0.24 MB.
+  - Format und Grösse werden im Browser und auf dem Server geprüft ([`src/lib/bild.js`](src/lib/bild.js)).
+  - Speicherung in MongoDB (Collection `bilder`), Auslieferung über [`src/routes/bilder/[id]/+server.js`](src/routes/bilder/[id]/+server.js) nur an die Besitzerin, mit langem Browser-Cache.
+  - Beim Ersetzen, Entfernen und Löschen eines Werks wird das alte Foto mitgelöscht (`aktualisiereWerk`, `loescheWerk` in `werke.js`).
+  - PR [#10](https://github.com/Atheed03/PT_werkverzeichnis/pull/10), Issue [#3](https://github.com/Atheed03/PT_werkverzeichnis/issues/3).
+- **Nachweise:**
+
+  | Vorschau im Formular | Übersicht mit Foto |
+  |---|---|
+  | ![Foto-Vorschau](docs/screenshots/foto-vorschau.png) | ![Übersicht mit Foto](docs/screenshots/foto-uebersicht.png) |
+
+  Tests: [`src/lib/bild.test.js`](src/lib/bild.test.js).
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.1.3 Dunkelmodus
+- **Beschreibung & Nutzen:** In den Einstellungen kann zwischen Hell, Dunkel und System gewählt werden. Wer abends oder in dunklen Ateliers arbeitet, wird weniger geblendet.
+- **Abgrenzung zum Mindestumfang:** Ein zweites Farbschema mit eigener Einstellung ist nicht gefordert.
+- **Umsetzung:**
+  - Alle Farben sind in [`src/app.css`](src/app.css) einmal mit der CSS-Funktion `light-dark()` definiert, der Browser wählt anhand von `color-scheme`. Feste Farben in Komponenten wurden durch Variablen ersetzt.
+  - Die Wahl wird pro Gerät als Cookie gespeichert ([`src/lib/darstellung.js`](src/lib/darstellung.js)). [`src/hooks.server.js`](src/hooks.server.js) setzt `data-design` bereits auf dem Server, darum flackert die Seite beim Laden nicht.
+  - Segment-Schalter als eigene, mit Tastatur bedienbare Komponente ([`src/lib/components/Auswahlgruppe.svelte`](src/lib/components/Auswahlgruppe.svelte)).
+  - PR [#11](https://github.com/Atheed03/PT_werkverzeichnis/pull/11), Issue [#4](https://github.com/Atheed03/PT_werkverzeichnis/issues/4).
+- **Nachweise:**
+
+  | Übersicht dunkel | Einstellungen dunkel |
+  |---|---|
+  | ![Werke dunkel](docs/screenshots/dunkel-werke.png) | ![Einstellungen dunkel](docs/screenshots/dunkel-einstellungen.png) |
+
+  Test: [`src/lib/darstellung.test.js`](src/lib/darstellung.test.js).
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.1.4 Sprache Deutsch / Englisch
+- **Beschreibung & Nutzen:** Die ganze App ist auf Deutsch und Englisch verfügbar, umschaltbar in den Einstellungen und auf der Login-Seite. Galerien, Messen und Käufer:innen sind oft international. Wer seine Werkliste zeigt oder weitergibt, braucht sie auch auf Englisch.
+- **Abgrenzung zum Mindestumfang:** Mehrsprachigkeit ist nicht gefordert.
+- **Umsetzung:**
+  - Eigene Wörterbücher [`src/lib/i18n/de.js`](src/lib/i18n/de.js) und [`en.js`](src/lib/i18n/en.js) und Funktion `t()` mit Platzhaltern ([`src/lib/i18n/index.js`](src/lib/i18n/index.js), [`uebersetze.js`](src/lib/i18n/uebersetze.js)).
+  - Validierung und Server liefern nur Schlüssel (z. B. `f.breite_zahl`), übersetzt wird in der Oberfläche.
+  - Sprache per Cookie; ohne Cookie entscheidet die Browsersprache. `<html lang>` wird passend gesetzt (Screenreader).
+  - Beträge (CHF 1'150 / CHF 1,150), Datum und Techniken sprachabhängig.
+  - PR [#12](https://github.com/Atheed03/PT_werkverzeichnis/pull/12), Issue [#5](https://github.com/Atheed03/PT_werkverzeichnis/issues/5).
+- **Nachweise:**
+
+  | Übersicht | Preis berechnen | Einstellungen |
+  |---|---|---|
+  | ![Works](docs/screenshots/en-werke.png) | ![Calculate price](docs/screenshots/en-preis.png) | ![Settings](docs/screenshots/en-einstellungen.png) |
+
+  Tests: [`src/lib/i18n/uebersetze.test.js`](src/lib/i18n/uebersetze.test.js) prüft u. a., dass beide Wörterbücher dieselben Schlüssel und Platzhalter haben.
+- **Bezug zur Evaluation:** Nein.
 
 ### 4.2 Weitere Erweiterungen
 Hierzu gehören beispielsweise zusätzliche Methoden, Planungs- und Analyseartefakte, Verbesserungen der Projektorganisation oder Anpassungen eines KI-Agenten-Workflows.
 
-#### 4.2.1 [Titel der Erweiterung]
-- **Beschreibung & Nutzen:** _[Was wurde zusätzlich erarbeitet oder verbessert und welchen Mehrwert bietet es?]_
-- **Abgrenzung zum Mindestumfang:** _[Was geht konkret über die verbindlichen Anforderungen hinaus?]_
-- **Umsetzung:** _[Wie wurde vorgegangen und was ist das Ergebnis?]_
-- **Nachweise:** _[Screenshot(s) mit Erläuterung; Links auf Artefakte, Konfigurationen oder andere Ergebnisse; bei Code zusätzlich Referenzen auf die relevanten Codestellen]_
-- **Bezug zur Evaluation:** _[Wurde die Erweiterung aus der Evaluation abgeleitet? Falls ja: auf die betreffende Beobachtung bzw. das Issue verweisen. Andernfalls: «Nein».]_
+#### 4.2.1 Issue-Management, Pull Requests und CI
+- **Beschreibung & Nutzen:** Jede Erweiterung wurde als GitHub-Issue mit Aufgaben und Akzeptanzkriterien geplant, in einem eigenen Branch umgesetzt und über einen Pull Request in `main` übernommen. Eine GitHub Action prüft jeden Push und Pull Request automatisch. Fehler fallen so vor dem Deploy auf, und jede Änderung ist nachvollziehbar.
+- **Abgrenzung zum Mindestumfang:** Gefordert ist ein GitHub-Repository. Issues, Meilenstein, Labels, Pull Requests mit Vorlage und automatische Prüfung gehen darüber hinaus.
+- **Umsetzung:**
+  - Issues [#1–#7](https://github.com/Atheed03/PT_werkverzeichnis/issues?q=is%3Aissue) mit Labels (`feature`, `organisation`, `evaluation`, `dokumentation`) und Meilenstein «Finale Abgabe».
+  - Branches `feature/…`, `chore/…`; Pull Requests [#8–#12](https://github.com/Atheed03/PT_werkverzeichnis/pulls?q=is%3Apr) mit `Closes #…`.
+  - [`.github/workflows/ci.yml`](.github/workflows/ci.yml): `npm run check`, `npm run test`, `npm run build`.
+  - [`.github/pull_request_template.md`](.github/pull_request_template.md): Prüf-Checkliste und Abschnitt zum KI-Einsatz.
+  - Netlify erstellt pro Pull Request eine Deploy Preview, Merge in `main` deployt automatisch.
+- **Nachweise:** _[Screenshot der Issue-Liste und eines Pull Requests mit grünem CI-Check einfügen]_. Links: [Issues](https://github.com/Atheed03/PT_werkverzeichnis/issues?q=is%3Aissue), [Pull Requests](https://github.com/Atheed03/PT_werkverzeichnis/pulls?q=is%3Apr), [Actions](https://github.com/Atheed03/PT_werkverzeichnis/actions).
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.2.2 KI-Agenten-Workflow im Repository (AGENTS.md, Prompt-Dateien, MCP)
+- **Beschreibung & Nutzen:** Der KI-Agent bekommt seinen Kontext aus dem Repository statt aus jedem Chat neu: Projektregeln, wiederverwendbare Aufträge und Zugriff auf aktuelle Dokumentation und die Datenbank. Ergebnisse werden dadurch einheitlicher, und der Ablauf ist für andere nachvollziehbar.
+- **Abgrenzung zum Mindestumfang:** Der Mindestumfang verlangt die Dokumentation des KI-Einsatzes. Eine versionierte Agent-Konfiguration mit Prompt-Rezepten und MCP-Anbindung geht darüber hinaus (in der Aufgabenstellung als Beispiel genannt).
+- **Umsetzung:**
+  - [`AGENTS.md`](AGENTS.md): Stack, Struktur, Preisformel, Konventionen (z. B. `userId`-Filter, Texte nur über `t()`), Arbeitsablauf Issue → Branch → PR → CI.
+  - [`.github/copilot-instructions.md`](.github/copilot-instructions.md) verweist GitHub Copilot in VS Code auf `AGENTS.md`.
+  - Prompt-Dateien in [`.github/prompts/`](.github/prompts): Feature aus Issue umsetzen, Tests ergänzen, KI-Protokoll nachführen.
+  - [`.vscode/mcp.json`](.vscode/mcp.json): Svelte-MCP-Server (aktuelle Svelte/SvelteKit-Doku) und MongoDB-MCP-Server nur lesend (`--readOnly`); der Connection String wird beim Start abgefragt und nicht gespeichert.
+  - Laufendes Protokoll in [`docs/ki-einsatz.md`](docs/ki-einsatz.md).
+- **Nachweise:** _[Screenshot von VS Code: MCP-Server aktiv bzw. Prompt-Datei im Chat ausgewählt]_. Konfigurationen siehe Links oben.
+- **Bezug zur Evaluation:** Nein.
 
 ## 5. Projektorganisation [Optional]
 
 > **Hinweis:** Verbesserungen der Projektorganisation, für die Erweiterungspunkte beansprucht werden, müssen nach dem Schema in Kap. 4.2 dokumentiert werden. Verweist dort bei Bedarf auf die Beschreibung in diesem Kapitel, um Wiederholungen zu vermeiden.
 
 Beispiele:
-- **Repository & Struktur:** Repository-Link siehe [Projektübersicht](#projektübersicht--zugänge). _[Kurze Strukturübersicht]_
-- **Issue-Management:** _[Vorgehen kurz beschreiben]_  
-- **Commit-Praxis:** _[z. B. sprechende Commits]_
+- **Repository & Struktur:** Repository-Link siehe [Projektübersicht](#projektübersicht--zugänge). Code in `src/` (Logik in `src/lib/`, Serverzugriff in `src/lib/server/`, Seiten in `src/routes/`), Dokumentation und Screenshots in `docs/`, Projektregeln für KI-Agenten in `AGENTS.md`, GitHub-Konfiguration in `.github/`.
+- **Issue-Management:** Siehe [4.2.1](#421-issue-management-pull-requests-und-ci).
+- **Commit-Praxis:** Conventional Commits auf Deutsch (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `style:`), kleine Commits pro Arbeitsschritt mit Verweis auf das Issue (`Refs #…`, `Closes #…`). Commits mit KI-Beteiligung tragen die Zeile `Co-Authored-By: Claude`.
 
 ## 6. KI-Deklaration
 Die folgende Deklaration ist verpflichtend und beschreibt den Einsatz von KI im Projekt.
