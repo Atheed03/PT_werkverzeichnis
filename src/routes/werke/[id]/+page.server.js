@@ -10,7 +10,7 @@ export async function load({ params, url, locals }) {
 		ladeWerk(userId, params.id),
 		ladeEinstellungen(userId)
 	]);
-	if (!werk) error(404, 'Dieses Werk gibt es nicht (mehr).');
+	if (!werk) error(404, 'f.werk_nicht_gefunden');
 	return { werk, waehrung: einstellungen.waehrung, meldung: url.searchParams.get('meldung') };
 }
 
@@ -23,23 +23,23 @@ export const actions = {
 		if (fehler) return fail(400, { aktion: 'verkauft', fehler });
 
 		const werk = await ladeWerk(userId, params.id);
-		if (!werk) error(404, 'Dieses Werk gibt es nicht (mehr).');
+		if (!werk) error(404, 'f.werk_nicht_gefunden');
 		await setzeStatus(userId, params.id, 'verkauft', datum);
 		redirect(303, `/?meldung=verkauft&titel=${encodeURIComponent(werk.titel)}`);
 	},
 
 	verfuegbar: async ({ params, locals }) => {
 		if (!(await setzeStatus(benutzerId(locals), params.id, 'verfuegbar')))
-			error(404, 'Dieses Werk gibt es nicht (mehr).');
+			error(404, 'f.werk_nicht_gefunden');
 		redirect(303, `/werke/${params.id}?meldung=verfuegbar`);
 	},
 
 	loeschen: async ({ params, locals }) => {
 		const userId = benutzerId(locals);
 		const werk = await ladeWerk(userId, params.id);
-		if (!werk) error(404, 'Dieses Werk gibt es nicht (mehr).');
+		if (!werk) error(404, 'f.werk_nicht_gefunden');
 		if (!(await loescheWerk(userId, params.id)))
-			return fail(500, { aktion: 'loeschen', fehler: 'Löschen fehlgeschlagen.' });
+			return fail(500, { aktion: 'loeschen', fehler: 'f.loeschen' });
 		redirect(303, `/?meldung=geloescht&titel=${encodeURIComponent(werk.titel)}`);
 	}
 };

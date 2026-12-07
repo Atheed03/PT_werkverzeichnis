@@ -6,6 +6,6 @@ import { error } from '@sveltejs/kit';
  * @param {App.Locals} locals
  */
 export function benutzerId(locals) {
-	if (!locals.user) error(401, 'Bitte melde dich an.');
+	if (!locals.user) error(401, 'f.nicht_angemeldet');
 	return locals.user.id;
 }

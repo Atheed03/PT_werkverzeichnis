@@ -23,7 +23,7 @@ export const actions = {
 			console.error(e);
 			return fail(500, {
 				fehler: {},
-				meldung: 'Speichern fehlgeschlagen. Bitte versuche es erneut.'
+				meldung: 'f.speichern'
 			});
 		}
 		return { gespeichert: true };

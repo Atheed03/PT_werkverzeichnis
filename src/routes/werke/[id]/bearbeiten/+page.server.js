@@ -12,7 +12,7 @@ export async function load({ params, locals }) {
 		ladeEinstellungen(userId),
 		listeWerke(userId)
 	]);
-	if (!werk) error(404, 'Dieses Werk gibt es nicht (mehr).');
+	if (!werk) error(404, 'f.werk_nicht_gefunden');
 	return { werk, einstellungen, vergleich };
 }
 
@@ -34,10 +34,10 @@ export const actions = {
 			return fail(500, {
 				werte,
 				fehler: {},
-				meldung: 'Speichern fehlgeschlagen. Bitte versuche es erneut.'
+				meldung: 'f.speichern'
 			});
 		}
-		if (!gefunden) error(404, 'Dieses Werk gibt es nicht (mehr).');
+		if (!gefunden) error(404, 'f.werk_nicht_gefunden');
 		redirect(303, `/werke/${params.id}?meldung=aktualisiert`);
 	}
 };

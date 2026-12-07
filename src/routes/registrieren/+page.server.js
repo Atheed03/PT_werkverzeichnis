@@ -14,7 +14,7 @@ export const actions = {
 		if (!userId) {
 			return fail(400, {
 				...zurueck,
-				fehler: { email: 'Mit dieser E-Mail-Adresse gibt es schon ein Konto.' }
+				fehler: { email: 'f.email_vergeben' }
 			});
 		}
 		const { token, ablauf } = await erstelleSession(userId);
