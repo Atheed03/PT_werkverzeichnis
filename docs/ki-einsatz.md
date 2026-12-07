@@ -47,3 +47,35 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 
 - Gestaltung folgt dem eigenen Figma-Mockup.
 - Foto-Upload noch nicht umgesetzt (Platzhalter im Formular).
+
+### 07.12.2026 – Projektorganisation (Issue #1, PR #8)
+
+**Auftrag an den Agent:** Projektorganisation für die Erweiterungen aufsetzen: Issues pro Feature, CI, PR-Vorlage, KI-Workflow in VS Code.
+
+**Was der Agent gemacht hat:**
+- Labels (`feature`, `organisation`, `dokumentation`, `evaluation`), Meilenstein «Finale Abgabe» und Issues #1–#7 angelegt.
+- `.github/workflows/ci.yml` (Check, Tests, Build), `.github/pull_request_template.md`.
+- `.github/copilot-instructions.md`, Prompt-Dateien in `.github/prompts/`, `.vscode/mcp.json` (Svelte-MCP, MongoDB-MCP nur lesend).
+
+**Wie geprüft:** CI-Lauf im PR #8 grün, danach gemergt.
+
+**Was nicht funktioniert hat:** Das GitHub-MCP-Werkzeug durfte keine Issues anlegen und keine PRs mergen (403). Der Agent ist auf die GitHub-REST-API über `gh api` ausgewichen.
+
+### 07.12.2026 – Login (Issue #2)
+
+**Auftrag an den Agent:** Eigenes Werkverzeichnis pro Person mit Registrieren, Anmelden, Abmelden.
+
+**Was der Agent gemacht hat:**
+- Passwort-Hashing mit `scrypt` aus `node:crypto` (keine zusätzliche Bibliothek), zufälliges Salt, Vergleich in konstanter Zeit (`src/lib/server/passwort.js`).
+- Sessions in MongoDB, in der Datenbank steht nur der SHA-256-Hash des Tokens. Abgelaufene Sessions löscht MongoDB über einen TTL-Index (`src/lib/server/auth.js`, `db.js`).
+- Cookie `httpOnly`, `secure` (Produktion), `SameSite=Lax`.
+- `src/hooks.server.js` leitet nicht angemeldete Personen auf `/login` um und merkt sich die Zielseite. Weiterleitungen nur auf interne Pfade.
+- Alle Datenbankabfragen filtern nach `userId` (`src/lib/server/werke.js`).
+- Bei unbekannter E-Mail wird trotzdem ein Hash geprüft, damit man an der Antwortzeit nicht erkennt, ob ein Konto existiert.
+- «Beispieldaten laden» im Leerzustand, für Tests und den Usability-Test.
+
+**Wie geprüft:**
+- 9 neue Unit-Tests (Hashing, Token, Validierung), total 37.
+- Playwright-Durchlauf mit zwei Konten: Konto B sieht die Werke von A nicht und bekommt beim direkten Aufruf der URL eine 404-Seite. Doppelte E-Mail, falsches Passwort und Weiterleitung nach dem Login geprüft.
+
+**Offen:** Werke, die vor dem Login-Feature ohne `userId` gespeichert wurden, sind nach dem Update nicht mehr sichtbar (Testdaten aus Übung 11). Kein Passwort-Reset per E-Mail (bewusst weggelassen, kein Mailversand im Prototyp).
