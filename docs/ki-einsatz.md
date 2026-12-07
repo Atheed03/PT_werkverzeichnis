@@ -98,3 +98,15 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 **Was nicht funktioniert hat:** Beim ersten Test wurde das Foto nicht verkleinert. Ursache: Nach dem ersten `await` ist `event.currentTarget` im Browser `null`, die verkleinerte Datei konnte nicht ins Feld geschrieben werden, und der Code ist still auf das Original zurückgefallen. Der Agent hat das an der unveränderten Dateigrösse im Test erkannt und die Referenz aufs Eingabefeld vor dem `await` gespeichert.
 
 **Bewusste Entscheidung:** Fotos in MongoDB statt in einem separaten Speicher (z. B. Netlify Blobs), damit lokal und online dieselbe Lösung läuft. Für einen Prototyp mit wenigen Hundert Fotos reicht das Gratis-Kontingent von Atlas (512 MB).
+
+### 07.12.2026 – Dunkelmodus (Issue #4)
+
+**Auftrag an den Agent:** Hell, Dunkel und System in den Einstellungen, ohne Aufflackern beim Laden.
+
+**Was der Agent gemacht hat:**
+- Alle Farben in `src/app.css` mit der CSS-Funktion `light-dark()` definiert. Jede Farbe steht nur einmal, der Browser wählt anhand von `color-scheme`. Fest codierte Farben in Komponenten durch Variablen ersetzt.
+- Auswahl wird pro Gerät als Cookie gespeichert (`src/lib/darstellung.js`). `src/hooks.server.js` setzt `data-design` schon auf dem Server ins HTML, darum flackert die Seite nicht.
+- Neue Komponente `Auswahlgruppe.svelte` (Segment-Schalter aus Radio-Buttons, mit Tastatur bedienbar).
+- Im Dunkelmodus sind Buttons hellblau mit dunkler Schrift, damit der Kontrast reicht.
+
+**Wie geprüft:** 2 neue Tests (46 total). Playwright: Umschalten, Neuladen (Einstellung bleibt), «System» mit hellem und dunklem Betriebssystem, Screenshots von Einstellungen, Übersicht, Formular mit Fehlern, Rechner und Dialog.

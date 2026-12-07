@@ -97,7 +97,7 @@
 		padding: 0 14px;
 		border: 1px solid var(--rand);
 		border-radius: 10px;
-		background: #fff;
+		background: var(--flaeche);
 		font-size: 15px;
 	}
 	select {

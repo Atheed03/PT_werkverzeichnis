@@ -31,7 +31,7 @@
 		border-radius: var(--radius);
 		text-decoration: none;
 		color: inherit;
-		background: #fff;
+		background: var(--flaeche);
 		transition: border-color 0.15s;
 	}
 	.karte:hover {

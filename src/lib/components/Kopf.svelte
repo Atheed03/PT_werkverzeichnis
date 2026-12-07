@@ -36,7 +36,7 @@
 		gap: 8px;
 		padding: 44px var(--seitenrand) 16px;
 		border-bottom: 1px solid var(--rand-hell);
-		background: #fff;
+		background: var(--flaeche);
 	}
 	header.gross {
 		border-bottom: none;
@@ -75,7 +75,7 @@
 		color: var(--text);
 	}
 	.zurueck:hover {
-		background: #f2f2ef;
+		background: var(--flaeche-hover);
 	}
 	svg {
 		width: 22px;

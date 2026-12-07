@@ -46,7 +46,7 @@
 		height: var(--nav-hoehe);
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		background: #fff;
+		background: var(--flaeche);
 		border-top: 1px solid var(--rand-hell);
 		padding-bottom: env(safe-area-inset-bottom);
 		z-index: 10;
