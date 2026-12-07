@@ -1,0 +1,25 @@
+{
+	"inputs": [
+		{
+			"type": "promptString",
+			"id": "mongodb-uri",
+			"description": "MongoDB Connection String (wird nicht gespeichert)",
+			"password": true
+		}
+	],
+	"servers": {
+		"svelte": {
+			"type": "stdio",
+			"command": "npx",
+			"args": ["-y", "@sveltejs/mcp"]
+		},
+		"mongodb": {
+			"type": "stdio",
+			"command": "npx",
+			"args": ["-y", "mongodb-mcp-server@latest", "--readOnly"],
+			"env": {
+				"MDB_MCP_CONNECTION_STRING": "${input:mongodb-uri}"
+			}
+		}
+	}
+}

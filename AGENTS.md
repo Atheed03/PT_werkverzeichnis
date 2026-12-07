@@ -47,3 +47,19 @@ Beispiel: (60 + 80) × 7.5 + 100 = CHF 1'150.
 - Keine Geheimnisse im Repo: `MONGODB_URI` nur in `.env` (lokal) bzw. in Netlify.
 - Commits: Conventional Commits auf Deutsch, z. B. `feat: Werk als verkauft markieren`.
 - Nach jedem Arbeitsschritt `docs/ki-einsatz.md` ergänzen (was der Agent gemacht hat, was geprüft wurde).
+
+## Arbeitsablauf mit GitHub
+
+1. Jede Änderung hat ein Issue (Aufgaben + Akzeptanzkriterien).
+2. Branch pro Issue: `feature/…`, `fix/…`, `chore/…`, `docs/…`.
+3. Pull Request mit Vorlage (`.github/pull_request_template.md`), `Closes #<nr>`.
+4. CI (`.github/workflows/ci.yml`) muss grün sein, Netlify erstellt eine Deploy Preview.
+5. Merge in `main` → automatischer Deploy auf Netlify.
+
+## KI-Werkzeuge im Repo
+
+- `.github/copilot-instructions.md` – verweist Copilot auf diese Datei
+- `.github/prompts/*.prompt.md` – wiederverwendbare Aufträge (Feature umsetzen, Tests ergänzen, KI-Protokoll)
+- `.vscode/mcp.json` – MCP-Server für VS Code:
+  - `svelte`: aktuelle Svelte/SvelteKit-Dokumentation für den Agent
+  - `mongodb`: Lesezugriff auf die Datenbank (`--readOnly`), Connection String wird beim Start abgefragt
