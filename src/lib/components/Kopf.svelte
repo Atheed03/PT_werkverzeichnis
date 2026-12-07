@@ -1,4 +1,5 @@
 <script>
+	import { t } from '#lib/i18n/index.js';
 	/**
 	 * @type {{
 	 *   titel: string,
@@ -14,11 +15,11 @@
 
 <header class:gross>
 	{#if onzurueck}
-		<button type="button" class="zurueck" onclick={onzurueck} aria-label="Zurück">
+		<button type="button" class="zurueck" onclick={onzurueck} aria-label={t('allg.zurueck')}>
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
 		</button>
 	{:else if zurueck}
-		<a class="zurueck" href={zurueck} aria-label="Zurück">
+		<a class="zurueck" href={zurueck} aria-label={t('allg.zurueck')}>
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
 		</a>
 	{/if}

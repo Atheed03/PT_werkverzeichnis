@@ -1,11 +1,15 @@
 <script>
+	import { t } from '#lib/i18n/index.js';
 	import { page } from '$app/state';
 	import Kopf from '#lib/components/Kopf.svelte';
 </script>
 
-<Kopf titel={page.status === 404 ? 'Nicht gefunden' : 'Fehler'} zurueck="/" />
+<Kopf
+	titel={t(page.status === 404 ? 'fehlerseite.nicht_gefunden' : 'fehlerseite.fehler')}
+	zurueck="/"
+/>
 
 <div class="inhalt">
-	<p>{page.error?.message ?? 'Etwas ist schiefgelaufen.'}</p>
-	<a class="btn btn-primaer" href="/">Zur Werkübersicht</a>
+	<p>{t(page.error?.message ?? 'fehlerseite.allgemein')}</p>
+	<a class="btn btn-primaer" href="/">{t('fehlerseite.zur_uebersicht')}</a>
 </div>

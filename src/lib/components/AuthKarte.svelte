@@ -1,4 +1,6 @@
 <script>
+	import { t } from '#lib/i18n/index.js';
+	import SprachUmschalter from './SprachUmschalter.svelte';
 	/** @type {{ titel: string, untertitel: string, children: import('svelte').Snippet, fuss?: import('svelte').Snippet }} */
 	let { titel, untertitel, children, fuss } = $props();
 </script>
@@ -8,7 +10,8 @@
 		<div class="logo" aria-hidden="true">
 			<svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5" /></svg>
 		</div>
-		<p>Werkverzeichnis</p>
+		<p>{t('app.name')}</p>
+		<div class="sprache"><SprachUmschalter /></div>
 	</div>
 	<h1>{titel}</h1>
 	<p class="untertitel">{untertitel}</p>
@@ -29,6 +32,9 @@
 		gap: 10px;
 		margin-bottom: 32px;
 		font-weight: 600;
+	}
+	.sprache {
+		margin-left: auto;
 	}
 	.logo {
 		width: 40px;

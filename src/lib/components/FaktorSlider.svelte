@@ -1,16 +1,17 @@
 <script>
+	import { t } from '#lib/i18n/index.js';
 	import { FAKTOR_MIN, FAKTOR_MAX, faktorStufe } from '#lib/preis.js';
 
 	/** @type {{ value: number, name?: string, label?: string, fehler?: string }} */
-	let { value = $bindable(), name = 'faktor', label = 'Künstlerfaktor', fehler = '' } = $props();
+	let { value = $bindable(), name = 'faktor', label, fehler = '' } = $props();
 	const id = $props.id();
 	const prozent = $derived(((value - FAKTOR_MIN) / (FAKTOR_MAX - FAKTOR_MIN)) * 100);
 </script>
 
 <div class="faktor">
 	<div class="kopf">
-		<label for={id}>{label}</label>
-		<output for={id}>{value.toFixed(1)} <small>· {faktorStufe(value)}</small></output>
+		<label for={id}>{label ?? t('faktor.kuenstlerfaktor')}</label>
+		<output for={id}>{value.toFixed(1)} <small>· {t(faktorStufe(value))}</small></output>
 	</div>
 	<input
 		{id}
@@ -23,9 +24,11 @@
 		style:--prozent="{prozent}%"
 	/>
 	<div class="skala" aria-hidden="true">
-		<span>{FAKTOR_MIN} · Einstieg</span><span>{FAKTOR_MAX} · Etabliert</span>
+		<span>{FAKTOR_MIN} · {t('stufe.einstieg')}</span><span>
+			{FAKTOR_MAX} · {t('stufe.etabliert')}
+		</span>
 	</div>
-	{#if fehler}<p class="fehler">{fehler}</p>{/if}
+	{#if fehler}<p class="fehler">{t(fehler)}</p>{/if}
 </div>
 
 <style>

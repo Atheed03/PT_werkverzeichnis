@@ -1,4 +1,5 @@
 <script>
+	import { sprache, technikName, t } from '#lib/i18n/index.js';
 	import StatusBadge from './StatusBadge.svelte';
 	import WerkBild from './WerkBild.svelte';
 	import { formatBetrag } from '#lib/preis.js';
@@ -12,10 +13,13 @@
 	<div class="info">
 		<h2>{werk.titel}</h2>
 		<p class="masse">
-			{werk.technik ? werk.technik + ' · ' : ''}{werk.breite} × {werk.hoehe} cm
+			{werk.technik ? technikName(werk.technik) + ' · ' : ''}{t('allg.cm', {
+				breite: werk.breite,
+				hoehe: werk.hoehe
+			})}
 		</p>
 		<div class="fuss">
-			<span class="preis">{formatBetrag(werk.preis, waehrung)}</span>
+			<span class="preis">{formatBetrag(werk.preis, waehrung, sprache())}</span>
 			<StatusBadge status={werk.status} />
 		</div>
 	</div>

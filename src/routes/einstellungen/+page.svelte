@@ -1,4 +1,5 @@
 <script>
+	import { t, sprache } from '#lib/i18n/index.js';
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import Kopf from '#lib/components/Kopf.svelte';
@@ -27,13 +28,23 @@
 		document.documentElement.dataset.design = wert;
 		designForm?.requestSubmit();
 	}
+
+	let gewaehlteSprache = $state(sprache());
+	/** @type {HTMLFormElement | undefined} */
+	let sprachForm = $state();
+
+	/** @param {string} wert */
+	function spracheGewaehlt(wert) {
+		document.documentElement.lang = wert === 'en' ? 'en' : 'de-CH';
+		sprachForm?.requestSubmit();
+	}
 	/** @type {Record<string,string>} */
 	const fehler = $derived(form?.fehler ?? {});
 </script>
 
-<svelte:head><title>Einstellungen · Werkverzeichnis</title></svelte:head>
+<svelte:head><title>{t('app.titel', { seite: t('einstellungen.titel') })}</title></svelte:head>
 
-<Kopf titel="Einstellungen" untertitel="Standardwerte für neue Berechnungen" />
+<Kopf titel={t('einstellungen.titel')} untertitel={t('einstellungen.untertitel')} />
 
 <form
 	method="POST"
@@ -47,42 +58,42 @@
 		};
 	}}
 >
-	{#if form?.gespeichert}<Meldung>Einstellungen gespeichert</Meldung>{/if}
-	{#if form?.meldung}<Meldung art="fehler">{form.meldung}</Meldung>{/if}
+	{#if form?.gespeichert}<Meldung>{t('einstellungen.gespeichert')}</Meldung>{/if}
+	{#if form?.meldung}<Meldung art="fehler">{t(form.meldung)}</Meldung>{/if}
 
 	<FaktorSlider
 		bind:value={standardfaktor}
 		name="standardfaktor"
-		label="Standardfaktor"
+		label={t('faktor.standardfaktor')}
 		fehler={fehler.standardfaktor}
 	/>
 	<Feld
-		label="Währung"
+		label={t('einstellungen.waehrung')}
 		name="waehrung"
 		bind:value={waehrung}
 		optionen={WAEHRUNGEN}
 		fehler={fehler.waehrung}
 	/>
 	<Feld
-		label="Preise runden auf"
+		label={t('einstellungen.runden')}
 		name="rundung"
 		bind:value={rundung}
 		optionen={RUNDUNGEN.map((r) => ({
 			wert: String(r),
-			label: r === 1 ? 'Nicht runden' : `${waehrung} ${r}`
+			label: r === 1 ? t('einstellungen.nicht_runden') : `${waehrung} ${r}`
 		}))}
 		fehler={fehler.rundung}
-		hinweis="Gilt für neu gespeicherte Preise."
+		hinweis={t('einstellungen.runden_hinweis')}
 	/>
 
 	<div class="info">
-		<p class="label">So wird gerechnet</p>
-		<p>(Breite + Höhe) × Faktor + Material</p>
-		<p class="beispiel">Beispiel: (60 + 80) × 7.5 + 100 = 1'150</p>
+		<p class="label">{t('einstellungen.formel_titel')}</p>
+		<p>{t('einstellungen.formel')}</p>
+		<p class="beispiel">{t('einstellungen.formel_beispiel')}</p>
 	</div>
 
 	<button class="btn btn-primaer" disabled={speichert}>
-		{speichert ? 'Wird gespeichert …' : 'Speichern'}
+		{t(speichert ? 'allg.speichert' : 'allg.speichern')}
 	</button>
 </form>
 
@@ -97,24 +108,39 @@
 		}}
 >
 	<Auswahlgruppe
-		label="Darstellung"
+		label={t('einstellungen.darstellung')}
 		name="design"
 		bind:value={design}
 		optionen={[
-			{ wert: 'hell', label: 'Hell' },
-			{ wert: 'dunkel', label: 'Dunkel' },
-			{ wert: 'system', label: 'System' }
+			{ wert: 'hell', label: t('einstellungen.hell') },
+			{ wert: 'dunkel', label: t('einstellungen.dunkel') },
+			{ wert: 'system', label: t('einstellungen.system') }
 		]}
 		onchange={designGewaehlt}
 	/>
-	<noscript><button class="btn btn-sekundaer">Übernehmen</button></noscript>
+	<noscript><button class="btn btn-sekundaer">{t('einstellungen.uebernehmen')}</button></noscript>
+</form>
+
+<form method="POST" action="/sprache" class="bereich" bind:this={sprachForm} use:enhance>
+	<input type="hidden" name="zurueck" value="/einstellungen" />
+	<Auswahlgruppe
+		label={t('einstellungen.sprache')}
+		name="sprache"
+		bind:value={gewaehlteSprache}
+		optionen={[
+			{ wert: 'de', label: 'Deutsch' },
+			{ wert: 'en', label: 'English' }
+		]}
+		onchange={spracheGewaehlt}
+	/>
+	<noscript><button class="btn btn-sekundaer">{t('einstellungen.uebernehmen')}</button></noscript>
 </form>
 
 <section class="konto" aria-labelledby="konto-titel">
-	<h2 id="konto-titel">Konto</h2>
+	<h2 id="konto-titel">{t('einstellungen.konto')}</h2>
 	<p><strong>{data.user?.name}</strong><br />{data.user?.email}</p>
 	<form method="POST" action="/abmelden">
-		<button class="btn btn-sekundaer">Abmelden</button>
+		<button class="btn btn-sekundaer">{t('einstellungen.abmelden')}</button>
 	</form>
 </section>
 

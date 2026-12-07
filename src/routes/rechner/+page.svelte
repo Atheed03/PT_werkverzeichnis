@@ -1,4 +1,5 @@
 <script>
+	import { t, sprache } from '#lib/i18n/index.js';
 	import { untrack } from 'svelte';
 	import Kopf from '#lib/components/Kopf.svelte';
 	import Feld from '#lib/components/Feld.svelte';
@@ -19,7 +20,7 @@
 	/** @param {string} wert */
 	const pruefe = (wert) => {
 		const n = zahl(wert);
-		return n !== null && (Number.isNaN(n) || n < 0) ? 'Bitte gib eine positive Zahl ein.' : '';
+		return n !== null && (Number.isNaN(n) || n < 0) ? 'f.positive_zahl' : '';
 	};
 
 	const ergebnis = $derived(
@@ -38,36 +39,36 @@
 	);
 </script>
 
-<svelte:head><title>Schnellrechner · Werkverzeichnis</title></svelte:head>
+<svelte:head><title>{t('app.titel', { seite: t('rechner.titel') })}</title></svelte:head>
 
-<Kopf titel="Schnellrechner" untertitel="Preis schätzen, ohne Werk zu speichern" />
+<Kopf titel={t('rechner.titel')} untertitel={t('rechner.untertitel')} />
 
 <div class="inhalt">
 	<div class="zwei">
 		<Feld
-			label="Breite (cm)"
+			label={t('formular.breite')}
 			name="breite"
 			inputmode="decimal"
 			bind:value={breite}
 			fehler={pruefe(breite)}
-			placeholder="z. B. 40"
+			placeholder={t('rechner.beispiel_breite')}
 		/>
 		<Feld
-			label="Höhe (cm)"
+			label={t('formular.hoehe')}
 			name="hoehe"
 			inputmode="decimal"
 			bind:value={hoehe}
 			fehler={pruefe(hoehe)}
-			placeholder="z. B. 50"
+			placeholder={t('rechner.beispiel_hoehe')}
 		/>
 	</div>
 	<PreisKarte
-		betrag={vollstaendig ? formatBetrag(ergebnis.total, w) : '–'}
-		label={vollstaendig ? 'Empfohlener Preis' : 'Gib Breite und Höhe ein'}
+		betrag={vollstaendig ? formatBetrag(ergebnis.total, w, sprache()) : '–'}
+		label={t(vollstaendig ? 'preis.empfohlen' : 'preis.masse_fehlen')}
 	/>
 	<FaktorSlider bind:value={faktor} />
 	<Feld
-		label="Material und Rahmen ({w})"
+		label={t('preis.material_feld', { waehrung: w })}
 		name="material"
 		inputmode="decimal"
 		bind:value={material}
@@ -82,7 +83,7 @@
 			{ergebnis}
 			waehrung={w}
 		/>
-		<a class="btn btn-sekundaer" href={neuLink}>Als neues Werk erfassen</a>
+		<a class="btn btn-sekundaer" href={neuLink}>{t('rechner.als_werk')}</a>
 	{/if}
 </div>
 

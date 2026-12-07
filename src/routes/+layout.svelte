@@ -1,4 +1,5 @@
 <script>
+	import { t } from '#lib/i18n/index.js';
 	import '@fontsource-variable/inter';
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
@@ -10,7 +11,7 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>Werkverzeichnis</title>
+	<title>{t('app.name')}</title>
 </svelte:head>
 
 <div class="app">

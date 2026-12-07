@@ -1,4 +1,5 @@
 <script>
+	import { t } from '#lib/i18n/index.js';
 	/**
 	 * @type {{
 	 *   label: string,
@@ -73,7 +74,7 @@
 		/>
 	{/if}
 	{#if fehler}
-		<p class="fehler" id="{id}-f">{fehler}</p>
+		<p class="fehler" id="{id}-f">{t(fehler)}</p>
 	{:else if hinweis}
 		<p class="hinweis" id="{id}-h">{hinweis}</p>
 	{/if}

@@ -1,4 +1,5 @@
 <script>
+	import { t, sprache } from '#lib/i18n/index.js';
 	import { formatBetrag } from '#lib/preis.js';
 
 	/**
@@ -9,16 +10,22 @@
 
 <dl class="aufschluesselung">
 	<div>
-		<dt>Grösse ({breite || 0} + {hoehe || 0}) × {faktor}</dt>
-		<dd>{formatBetrag(ergebnis.groesse, waehrung)}</dd>
+		<dt>{t('preis.groesse', { breite: breite || 0, hoehe: hoehe || 0, faktor })}</dt>
+		<dd>{formatBetrag(ergebnis.groesse, waehrung, sprache())}</dd>
 	</div>
 	<div>
-		<dt>Material und Rahmen</dt>
-		<dd>{formatBetrag(ergebnis.material, waehrung)}</dd>
+		<dt>{t('preis.material')}</dt>
+		<dd>{formatBetrag(ergebnis.material, waehrung, sprache())}</dd>
 	</div>
 	<div class="total">
-		<dt>Total{ergebnis.total !== ergebnis.groesse + ergebnis.material ? ' (gerundet)' : ''}</dt>
-		<dd>{formatBetrag(ergebnis.total, waehrung)}</dd>
+		<dt>
+			{t(
+				ergebnis.total !== ergebnis.groesse + ergebnis.material
+					? 'preis.total_gerundet'
+					: 'preis.total'
+			)}
+		</dt>
+		<dd>{formatBetrag(ergebnis.total, waehrung, sprache())}</dd>
 	</div>
 </dl>
 

@@ -1,4 +1,5 @@
 <script>
+	import { t, sprache, technikName } from '#lib/i18n/index.js';
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import Kopf from './Kopf.svelte';
@@ -102,14 +103,14 @@
 
 {#if schritt === 1}
 	<Kopf
-		titel={modus === 'neu' ? 'Neues Werk' : 'Werk bearbeiten'}
-		untertitel="Schritt 1 von 2"
+		titel={t(modus === 'neu' ? 'formular.neu' : 'formular.bearbeiten')}
+		untertitel={t('formular.schritt1')}
 		zurueck={abbrechen}
 	/>
 {:else}
 	<Kopf
-		titel="Preis berechnen"
-		untertitel="Schritt 2 von 2 · {titel}, {breite} × {hoehe} cm"
+		titel={t('formular.preis_titel')}
+		untertitel={t('formular.schritt2', { titel, breite, hoehe })}
 		onzurueck={zurueck}
 	/>
 {/if}
@@ -133,17 +134,22 @@
 	<div class="inhalt" hidden={schritt !== 1}>
 		<FotoAuswahl bildId={werk?.bildId} fehler={fehler.bild} />
 		<Feld
-			label="Titel"
+			label={t('formular.titel')}
 			name="titel"
 			pflicht
 			bind:value={titel}
 			fehler={fehler.titel}
-			placeholder="z. B. Morgenlicht"
+			placeholder={t('formular.titel_beispiel')}
 		/>
-		<Feld label="Technik" name="technik" bind:value={technik} optionen={TECHNIKEN} />
+		<Feld
+			label={t('formular.technik')}
+			name="technik"
+			bind:value={technik}
+			optionen={TECHNIKEN.map((x) => ({ wert: x, label: technikName(x) }))}
+		/>
 		<div class="zwei">
 			<Feld
-				label="Breite (cm)"
+				label={t('formular.breite')}
 				name="breite"
 				pflicht
 				inputmode="decimal"
@@ -151,7 +157,7 @@
 				fehler={fehler.breite}
 			/>
 			<Feld
-				label="Höhe (cm)"
+				label={t('formular.hoehe')}
 				name="hoehe"
 				pflicht
 				inputmode="decimal"
@@ -159,17 +165,23 @@
 				fehler={fehler.hoehe}
 			/>
 		</div>
-		<Feld label="Jahr" name="jahr" inputmode="numeric" bind:value={jahr} fehler={fehler.jahr} />
-		<p class="hinweis">* Pflichtfeld. Alles andere kannst du später ergänzen.</p>
-		<button type="button" class="btn btn-primaer" onclick={weiter}>Weiter zum Preis</button>
+		<Feld
+			label={t('formular.jahr')}
+			name="jahr"
+			inputmode="numeric"
+			bind:value={jahr}
+			fehler={fehler.jahr}
+		/>
+		<p class="hinweis">{t('formular.pflicht')}</p>
+		<button type="button" class="btn btn-primaer" onclick={weiter}>{t('formular.weiter')}</button>
 	</div>
 
 	<div class="inhalt" hidden={schritt !== 2}>
-		{#if form?.meldung}<Meldung art="fehler">{form.meldung}</Meldung>{/if}
-		<PreisKarte betrag={formatBetrag(ergebnis.total, w)} />
+		{#if form?.meldung}<Meldung art="fehler">{t(form.meldung)}</Meldung>{/if}
+		<PreisKarte betrag={formatBetrag(ergebnis.total, w, sprache())} />
 		<FaktorSlider bind:value={faktor} fehler={fehler.faktor} />
 		<Feld
-			label="Material und Rahmen ({w})"
+			label={t('preis.material_feld', { waehrung: w })}
 			name="material"
 			inputmode="decimal"
 			bind:value={material}
@@ -186,19 +198,21 @@
 
 		{#if aehnliche.length > 0}
 			<section class="aehnlich">
-				<h2>Deine ähnlichen Werke</h2>
+				<h2>{t('formular.aehnliche')}</h2>
 				<ul>
 					{#each aehnliche as a (a.id)}
 						<li>
 							<span>
 								<strong>{a.titel}</strong>
 								<small>
-									{a.breite} × {a.hoehe} cm · Faktor {a.faktor} · {a.status === 'verkauft'
-										? 'verkauft'
-										: 'verfügbar'}
+									{t('formular.aehnlich_zeile', {
+										masse: t('allg.cm', { breite: a.breite, hoehe: a.hoehe }),
+										faktor: a.faktor,
+										status: t(`status.${a.status}_klein`)
+									})}
 								</small>
 							</span>
-							<span>{formatBetrag(a.preis, w)}</span>
+							<span>{formatBetrag(a.preis, w, sprache())}</span>
 						</li>
 					{/each}
 				</ul>
@@ -207,10 +221,10 @@
 
 		<button class="btn btn-primaer" disabled={speichert}>
 			{speichert
-				? 'Wird gespeichert …'
+				? t('allg.speichert')
 				: modus === 'neu'
-					? 'Preis übernehmen und speichern'
-					: 'Änderungen speichern'}
+					? t('formular.uebernehmen')
+					: t('formular.aenderungen_speichern')}
 		</button>
 	</div>
 </form>
