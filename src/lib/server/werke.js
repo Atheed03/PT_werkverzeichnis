@@ -1,5 +1,6 @@
 import { ObjectId } from 'mongodb';
 import { getDb } from './db.js';
+import { loescheBild } from './bilder.js';
 import { berechnePreis, FAKTOR_STANDARD } from '#lib/preis.js';
 
 /**
@@ -18,6 +19,7 @@ import { berechnePreis, FAKTOR_STANDARD } from '#lib/preis.js';
  * @property {Status} status
  * @property {string | null} verkauftAm
  * @property {string} erstelltAm
+ * @property {string | null} bildId
  *
  * @typedef {Object} Einstellungen
  * @property {number} standardfaktor
@@ -53,7 +55,8 @@ function toWerk(doc) {
 		preis: doc.preis,
 		status: doc.status,
 		verkauftAm: doc.verkauftAm ?? null,
-		erstelltAm: new Date(doc.erstelltAm).toISOString()
+		erstelltAm: new Date(doc.erstelltAm).toISOString(),
+		bildId: doc.bildId ?? null
 	};
 }
 
@@ -118,15 +121,17 @@ export async function ladeWerk(userId, id) {
 /**
  * @param {string} userId
  * @param {import('#lib/validierung.js').WerkDaten} daten
+ * @param {string | null} [bildId]
  * @returns {Promise<string>} id of the new work
  */
-export async function erstelleWerk(userId, daten) {
+export async function erstelleWerk(userId, daten, bildId = null) {
 	const { rundung } = await ladeEinstellungen(userId);
 	const res = await (
 		await werkeCollection()
 	).insertOne({
 		...mitPreis(daten, rundung),
 		userId,
+		bildId,
 		status: 'verfuegbar',
 		verkauftAm: null,
 		erstelltAm: new Date()
@@ -138,16 +143,25 @@ export async function erstelleWerk(userId, daten) {
  * @param {string} userId
  * @param {string} id
  * @param {import('#lib/validierung.js').WerkDaten} daten
+ * @param {{ bildId?: string | null }} [bild] new photo id, null to remove, omitted to keep
  * @returns {Promise<boolean>} false if the work does not exist
  */
-export async function aktualisiereWerk(userId, id, daten) {
+export async function aktualisiereWerk(userId, id, daten, bild = {}) {
 	const _id = objectId(id);
 	if (!_id) return false;
+	const col = await werkeCollection();
+	const alt = await col.findOne({ _id, userId });
+	if (!alt) return false;
 	const { rundung } = await ladeEinstellungen(userId);
-	const res = await (
-		await werkeCollection()
-	).updateOne({ _id, userId }, { $set: { ...mitPreis(daten, rundung), geaendertAm: new Date() } });
-	return res.matchedCount === 1;
+	/** @type {Record<string, any>} */
+	const aenderung = { ...mitPreis(daten, rundung), geaendertAm: new Date() };
+	if ('bildId' in bild) aenderung.bildId = bild.bildId;
+	await col.updateOne({ _id, userId }, { $set: aenderung });
+	// remove the old photo when it was replaced or removed
+	if ('bildId' in bild && alt.bildId && alt.bildId !== bild.bildId) {
+		await loescheBild(userId, alt.bildId);
+	}
+	return true;
 }
 
 /**
@@ -169,14 +183,19 @@ export async function setzeStatus(userId, id, status, verkauftAm = null) {
 }
 
 /**
+ * Deletes a work and its photo.
  * @param {string} userId
  * @param {string} id
  */
 export async function loescheWerk(userId, id) {
 	const _id = objectId(id);
 	if (!_id) return false;
-	const res = await (await werkeCollection()).deleteOne({ _id, userId });
-	return res.deletedCount === 1;
+	const col = await werkeCollection();
+	const alt = await col.findOne({ _id, userId });
+	if (!alt) return false;
+	await col.deleteOne({ _id, userId });
+	await loescheBild(userId, alt.bildId);
+	return true;
 }
 
 /**

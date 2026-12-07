@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { validiereWerk } from '#lib/validierung.js';
 import { erstelleWerk, listeWerke, ladeEinstellungen } from '#lib/server/werke.js';
 import { benutzerId } from '#lib/server/benutzer.js';
+import { bildAusFormular } from '#lib/server/bilder.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ url, locals }) {
@@ -26,9 +27,12 @@ export const actions = {
 		const { werte, fehler, ok } = validiereWerk(daten);
 		if (!ok) return fail(400, { werte, fehler });
 
+		const userId = benutzerId(locals);
 		let id;
 		try {
-			id = await erstelleWerk(benutzerId(locals), werte);
+			const bild = await bildAusFormular(userId, daten);
+			if (bild.fehler) return fail(400, { werte, fehler: { bild: bild.fehler } });
+			id = await erstelleWerk(userId, werte, bild.bildId ?? null);
 		} catch (e) {
 			console.error(e);
 			return fail(500, {
