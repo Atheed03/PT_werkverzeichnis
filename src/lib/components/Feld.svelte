@@ -12,7 +12,8 @@
 	 *   optionen?: Array<string | { wert: string | number, label: string }>,
 	 *   placeholder?: string,
 	 *   max?: string,
-	 *   autofocus?: boolean
+	 *   autofocus?: boolean,
+	 *   autocomplete?: import('svelte/elements').FullAutoFill
 	 * }}
 	 */
 	let {
@@ -27,7 +28,8 @@
 		optionen,
 		placeholder = '',
 		max,
-		autofocus = false
+		autofocus = false,
+		autocomplete
 	} = $props();
 
 	const id = $props.id();
@@ -63,6 +65,7 @@
 			{placeholder}
 			{max}
 			{autofocus}
+			{autocomplete}
 			bind:value
 			required={pflicht}
 			aria-invalid={!!fehler}
