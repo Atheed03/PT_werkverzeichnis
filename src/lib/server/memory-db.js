@@ -52,6 +52,9 @@ function createCollection(docs) {
 		async insertOne(doc) {
 			const { ObjectId } = await import('mongodb');
 			const neu = { _id: new ObjectId(), ...doc };
+			if (docs.some((d) => String(d._id) === String(neu._id))) {
+				throw Object.assign(new Error('duplicate key'), { code: 11000 });
+			}
 			docs.push(neu);
 			return { insertedId: neu._id };
 		},
@@ -68,6 +71,9 @@ function createCollection(docs) {
 			}
 			if (options.upsert) docs.push({ ...filter, ...update.$set });
 			return { matchedCount: 0 };
+		},
+		async createIndex() {
+			return 'memory';
 		},
 		/** @param {Record<string, any>} filter */
 		async deleteOne(filter) {
