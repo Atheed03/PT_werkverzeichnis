@@ -3,6 +3,7 @@
 	import { enhance } from '$app/forms';
 	import AuthKarte from '#lib/components/AuthKarte.svelte';
 	import Feld from '#lib/components/Feld.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
 	import { PASSWORT_MIN } from '#lib/validierung.js';
 
 	/** @type {import('./$types').PageProps} */
@@ -26,6 +27,7 @@
 			};
 		}}
 	>
+		{#if form?.meldung}<Meldung art="fehler">{t(form.meldung)}</Meldung>{/if}
 		<Feld
 			label={t('konto.name')}
 			name="name"

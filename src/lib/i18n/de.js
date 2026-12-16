@@ -196,5 +196,7 @@ export default {
 	'f.werk_nicht_gefunden': 'Dieses Werk gibt es nicht (mehr).',
 	'f.speichern': 'Speichern fehlgeschlagen. Bitte versuche es erneut.',
 	'f.loeschen': 'Löschen fehlgeschlagen.',
-	'f.nicht_angemeldet': 'Bitte melde dich an.'
+	'f.nicht_angemeldet': 'Bitte melde dich an.',
+	'f.datenbank':
+		'Die Datenbank ist gerade nicht erreichbar. Bitte versuche es in einer Minute erneut.'
 };

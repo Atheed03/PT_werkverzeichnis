@@ -10,15 +10,21 @@ export const actions = {
 		const zurueck = { name: werte.name, email: werte.email };
 		if (!ok) return fail(400, { ...zurueck, fehler });
 
-		const userId = await registriere(werte);
-		if (!userId) {
+		let userId, sitzung;
+		try {
+			userId = await registriere(werte);
+			if (userId) sitzung = await erstelleSession(userId);
+		} catch (e) {
+			console.error('[registrieren]', /** @type {Error} */ (e)?.message);
+			return fail(503, { ...zurueck, fehler: {}, meldung: 'f.datenbank' });
+		}
+		if (!userId || !sitzung) {
 			return fail(400, {
 				...zurueck,
 				fehler: { email: 'f.email_vergeben' }
 			});
 		}
-		const { token, ablauf } = await erstelleSession(userId);
-		setzeSessionCookie(cookies, token, ablauf);
+		setzeSessionCookie(cookies, sitzung.token, sitzung.ablauf);
 		redirect(303, '/');
 	}
 };

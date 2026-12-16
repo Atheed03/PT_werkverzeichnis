@@ -14,8 +14,18 @@ export async function handle({ event, resolve }) {
 	);
 
 	const token = event.cookies.get(SESSION_COOKIE);
-	event.locals.user = await ladeSession(token);
-	if (token && !event.locals.user) event.cookies.delete(SESSION_COOKIE, { path: '/' });
+	try {
+		event.locals.user = await ladeSession(token);
+		if (token && !event.locals.user) event.cookies.delete(SESSION_COOKIE, { path: '/' });
+	} catch (fehler) {
+		// database not reachable: treat as signed out instead of failing every page;
+		// the sign-in form then shows a clear message
+		console.error(
+			'[auth] Session konnte nicht geladen werden:',
+			/** @type {Error} */ (fehler)?.message
+		);
+		event.locals.user = null;
+	}
 
 	const pfad = event.url.pathname;
 	const oeffentlich = OEFFENTLICH.some((p) => pfad === p || pfad.startsWith(p + '/'));
@@ -32,4 +42,19 @@ export async function handle({ event, resolve }) {
 		transformPageChunk: ({ html }) =>
 			html.replace('%design%', design).replace('%lang%', htmlLang(event.locals.sprache))
 	});
+}
+
+/**
+ * Logs unexpected errors (visible in the Netlify function logs) and shows a
+ * translated message instead of technical details. Errors thrown with error()
+ * keep their own message.
+ * @type {import('@sveltejs/kit/hooks').HandleServerError}
+ */
+export function handleError(fehler) {
+	if (fehler.kind !== 'unknown') return;
+	console.error(
+		`[fehler] ${fehler.event.request.method} ${fehler.event.url.pathname}:`,
+		fehler.error
+	);
+	return { message: 'fehlerseite.allgemein' };
 }

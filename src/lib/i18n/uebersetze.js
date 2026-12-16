@@ -27,7 +27,8 @@ const STANDARD = {
  */
 export function uebersetze(sprache, schluessel, params = {}) {
 	const woerter = WOERTERBUECHER[gueltigeSprache(sprache)];
-	const text = woerter[schluessel] ?? /** @type {Record<string, string>} */ (de)[schluessel] ?? schluessel;
+	const text =
+		woerter[schluessel] ?? /** @type {Record<string, string>} */ (de)[schluessel] ?? schluessel;
 	/** @type {Record<string, string | number>} */
 	const werte = { ...STANDARD, ...params };
 	return text.replace(/\{(\w+)\}/g, (ganz, name) => (name in werte ? String(werte[name]) : ganz));
