@@ -14,7 +14,14 @@ let db = null;
  * @returns {Promise<Db>}
  */
 export function getDb() {
-	if (!db) db = connect();
+	if (!db) {
+		db = connect().catch((fehler) => {
+			// do not cache a failed connection: the next request tries again
+			db = null;
+			console.error('[db] Verbindung zu MongoDB fehlgeschlagen:', fehler?.message ?? fehler);
+			throw fehler;
+		});
+	}
 	return db;
 }
 
@@ -24,10 +31,19 @@ async function connect() {
 		console.warn('[db] MONGODB_URI fehlt – verwende In-Memory-Speicher (nur Entwicklung).');
 		return createMemoryDb();
 	}
-	const client = new MongoClient(MONGODB_URI);
+	// short timeout: Netlify functions stop after 10 seconds
+	const client = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
 	await client.connect();
 	const database = client.db(MONGODB_DB);
-	await ensureIndexes(database);
+	try {
+		await ensureIndexes(database);
+	} catch (fehler) {
+		// indexes speed things up and keep e-mails unique, but the app still works without them
+		console.warn(
+			'[db] Indexe konnten nicht angelegt werden:',
+			/** @type {Error} */ (fehler)?.message
+		);
+	}
 	return database;
 }
 

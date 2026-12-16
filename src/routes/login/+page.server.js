@@ -9,16 +9,22 @@ export const actions = {
 		const { werte, fehler, ok } = validiereAnmeldung(await request.formData());
 		if (!ok) return fail(400, { email: werte.email, fehler });
 
-		const userId = await anmelden(werte.email, werte.passwort);
-		if (!userId) {
+		let userId, sitzung;
+		try {
+			userId = await anmelden(werte.email, werte.passwort);
+			if (userId) sitzung = await erstelleSession(userId);
+		} catch (e) {
+			console.error('[login]', /** @type {Error} */ (e)?.message);
+			return fail(503, { email: werte.email, fehler: {}, meldung: 'f.datenbank' });
+		}
+		if (!userId || !sitzung) {
 			return fail(400, {
 				email: werte.email,
 				fehler: {},
 				meldung: 'f.login_falsch'
 			});
 		}
-		const { token, ablauf } = await erstelleSession(userId);
-		setzeSessionCookie(cookies, token, ablauf);
+		setzeSessionCookie(cookies, sitzung.token, sitzung.ablauf);
 		redirect(303, sicheresZiel(url.searchParams.get('ziel')));
 	}
 };

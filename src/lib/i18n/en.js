@@ -195,5 +195,6 @@ export default {
 	'f.werk_nicht_gefunden': 'This work does not exist (anymore).',
 	'f.speichern': 'Saving failed. Please try again.',
 	'f.loeschen': 'Deleting failed.',
-	'f.nicht_angemeldet': 'Please sign in.'
+	'f.nicht_angemeldet': 'Please sign in.',
+	'f.datenbank': 'The database cannot be reached right now. Please try again in a minute.'
 };
