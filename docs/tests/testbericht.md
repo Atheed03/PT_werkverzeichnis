@@ -51,7 +51,7 @@ Lighthouse-Reihenfolge: Performance · Barrierefreiheit · Best Practices · SEO
 - Die Browser-Tests laufen gegen den Dev-Server mit In-Memory-Datenbank, damit keine Testdaten in MongoDB Atlas landen. Jeder Test legt sein eigenes Konto an, die Tests sind deshalb unabhängig.
 - Die Server-Tests laufen in der CI ein zweites Mal gegen eine echte MongoDB (Docker-Dienst `mongo:8`). So fallen Unterschiede zwischen In-Memory-Speicher und MongoDB auf.
 - Schutzmechanismen, die SvelteKit nur im Produktions-Build einschaltet (CSRF-Prüfung, Content Security Policy), werden gegen den Produktions-Build (`vite preview`) geprüft.
-- Der Smoke-Test läuft in jedem Pull Request gegen die Netlify Deploy Preview genau dieses Commits, nach dem Merge und täglich gegen die Live-App.
+- Der Smoke-Test läuft nach jedem Merge und täglich gegen die Live-App, in Pull Requests gegen die Netlify Deploy Preview des Commits. Ist die Preview mit einem Netlify-Login geschützt, wird dieser Schritt übersprungen; der Produktions-Build wird dann trotzdem in der CI geprüft.
 
 **Ausführen:**
 
