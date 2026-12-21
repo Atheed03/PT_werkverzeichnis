@@ -1,7 +1,8 @@
 name: Smoke-Test Live
 
-# Read-only checks against the deployed app (no accounts, no data):
-# after every merge, every morning, and manually.
+# Read-only checks against a deployed app (no accounts, no data):
+# - pull request: against the Netlify Deploy Preview of exactly this commit
+# - merge into main, every morning and manually: against production
 on:
   push:
     branches: [main]
@@ -9,17 +10,17 @@ on:
     - cron: '17 5 * * *'
   workflow_dispatch:
   pull_request:
-    paths:
-      - 'tests/smoke/**'
-      - '.github/workflows/smoke-live.yml'
 
-env:
-  BASE_URL: https://werkverzeichnis-atheed.netlify.app
+permissions:
+  contents: read
+  statuses: read
 
 jobs:
   smoke:
-    name: Smoke-Test gegen ${{ github.event_name == 'pull_request' && 'Produktion (Stand main)' || 'Produktion' }}
+    name: Smoke-Test gegen ${{ github.event_name == 'pull_request' && 'Deploy Preview' || 'Produktion' }}
     runs-on: ubuntu-latest
+    env:
+      BASE_URL: https://werkverzeichnis-atheed.netlify.app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,6 +31,23 @@ jobs:
       - name: Auf Netlify-Deploy warten
         if: github.event_name == 'push'
         run: sleep 120
+      - name: Auf Deploy Preview dieses Commits warten
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for i in $(seq 1 60); do
+            URL=$(gh api "repos/${{ github.repository }}/commits/$SHA/statuses" \
+              --jq '[.[] | select(.context | endswith("/deploy-preview")) | select(.state == "success")][0].target_url // empty')
+            if [ -n "$URL" ]; then
+              echo "Deploy Preview: $URL"
+              echo "BASE_URL=$URL" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Die Deploy Preview wurde nach 10 Minuten nicht fertig." && exit 1
       - name: Smoke-Test
         run: npm run test:smoke
       - name: Testbericht hochladen
