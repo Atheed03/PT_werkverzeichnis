@@ -138,6 +138,8 @@ Kurze Prüfung, ob die ausgelieferte App grundsätzlich funktioniert. Die Tests 
 
 S05 hätte den Ausfall vom 16.12. (falsches Datenbank-Passwort in Netlify) sofort gemeldet.
 
+**Ergebnis live (21.12.2026, GitHub Actions):** 10 von 10 bestanden. Die Datenbank ist verbunden, CSRF-Schutz und HSTS sind aktiv, die Sicherheits-Header fehlen auch live (S3).
+
 ## 6 UI/UX-Tests
 
 **Automatisch:**
@@ -189,7 +191,7 @@ Vorgehen nach OWASP Top 10 (2021): automatisierte Angriffe mit Playwright und cu
 | P17 | SVG mit Script hochladen                                                     | ✓ abgelehnt                                                 |
 | P18 | HTML-Datei als `image/jpeg` getarnt hochladen                                | ✗ angenommen (S4)                                           |
 | P19 | Geheimnisse im Browser-Code                                                  | ✓ keine                                                     |
-| P20 | HTTPS und HSTS (live)                                                        | wird vom Live-Smoke-Test geprüft                            |
+| P20 | HTTPS und HSTS (live)                                                        | ✓ Netlify setzt HSTS                                        |
 | –   | `npm audit` (alle Abhängigkeiten)                                            | ✓ 0 Schwachstellen                                          |
 | –   | Git-Historie nach Connection Strings und Passwörtern durchsucht              | ✓ nichts gefunden                                           |
 
