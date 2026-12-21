@@ -28,7 +28,8 @@ describe('sicheresZiel (Schutz vor Open Redirect)', () => {
 		['', '/'],
 		['https://boese.example', '/'],
 		['//boese.example', '/'],
-		['javascript:alert(1)', '/']
+		['javascript:alert(1)', '/'],
+		['//[', '/']
 	])('%j → %j', (ziel, erwartet) => {
 		expect(sicheresZiel(ziel)).toBe(erwartet);
 	});

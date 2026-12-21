@@ -190,6 +190,26 @@ Hierzu gehören zusätzliche Funktionen und technische Verbesserungen am Prototy
   Tests: [`src/lib/i18n/uebersetze.test.js`](src/lib/i18n/uebersetze.test.js) prüft u. a., dass beide Wörterbücher dieselben Schlüssel und Platzhalter haben.
 - **Bezug zur Evaluation:** Nein.
 
+#### 4.1.5 Wünsche aus dem Usability-Test
+- **Beschreibung & Nutzen:** Die beiden Testpersonen vom 16.12. haben alle Aufgaben gelöst, aber konkrete Wünsche geäussert. Sieben davon sind umgesetzt: Verkauf rückgängig machen, Beispielwerke mit Bildern, Beschreibung pro Werk, Status «reserviert», geplante Werke und Aufträge, Währung USD und Versandkosten. Damit bildet die App den Alltag von Künstler:innen besser ab: Werke werden zuerst geplant oder bestellt, dann reserviert, verkauft und verschickt.
+- **Abgrenzung zum Mindestumfang:** Gefordert ist die Evaluation. Das Umsetzen der Ergebnisse und das erneute Testen gehen darüber hinaus.
+- **Umsetzung:**
+  - Status-Ablauf geplant → verfügbar → reserviert → verkauft; erlaubte Wechsel werden im Server geprüft ([`src/routes/werke/[id]/+page.server.js`](src/routes/werke/[id]/+page.server.js)).
+  - «Rückgängig» direkt in der Meldung nach dem Verkauf, stellt den Status davor wieder her. Meldungen kommen über ein kurzlebiges Cookie statt über die URL ([`src/lib/server/meldung.js`](src/lib/server/meldung.js)).
+  - Neue Felder Beschreibung (bis 1000 Zeichen) und Versand; der Versand wird zum «Preis mit Versand» addiert, aber nicht gerundet ([`src/lib/preis.js`](src/lib/preis.js), [`src/lib/validierung.js`](src/lib/validierung.js)).
+  - Im Schnellrechner «Als geplantes Werk speichern», im Formular Auswahl «Fertig» oder «Geplant / Auftrag».
+  - Fünf Beispielwerke mit eigens gemalten Bildern (keine fremden Bildrechte).
+  - Nicht umgesetzt: ein öffentlicher Feed wie bei Instagram (TP2). Das Werkverzeichnis ist bewusst privat, ein Feed wäre ein eigenes Produkt mit Freigaben, Moderation und Datenschutz. Als nächster Schritt denkbar: eine öffentliche, schreibgeschützte Werkliste pro Person, die man gezielt teilt.
+  - PR [#20](https://github.com/Atheed03/PT_werkverzeichnis/pull/20), Issue [#19](https://github.com/Atheed03/PT_werkverzeichnis/issues/19); «Rückgängig» und Beispielbilder in PR [#18](https://github.com/Atheed03/PT_werkverzeichnis/pull/18).
+- **Nachweise:**
+
+  | Rückgängig nach dem Verkauf | Reserviert | Geplanter Auftrag | Rechner mit Versand |
+  |---|---|---|---|
+  | ![Rückgängig](docs/screenshots/feedback-rueckgaengig.png) | ![Reserviert](docs/screenshots/feedback-reserviert.png) | ![Geplant](docs/screenshots/feedback-geplant.png) | ![Versand](docs/screenshots/feedback-rechner-versand.png) |
+
+  Tests: E2E-Abläufe TP1/TP2 in [`tests/e2e/aufgaben.spec.js`](tests/e2e/aufgaben.spec.js), Status-Wechsel und Grenzwerte in [`tests/blackbox/eingaben.spec.js`](tests/blackbox/eingaben.spec.js), Übersicht im [Testbericht](docs/tests/testbericht.md#wünsche-aus-dem-usability-test-pr-20).
+- **Bezug zur Evaluation:** Ja. Jeder Punkt geht auf eine Beobachtung oder einen Wunsch aus dem Usability-Test zurück (siehe [3.5](#35-validate)).
+
 ### 4.2 Weitere Erweiterungen
 Hierzu gehören beispielsweise zusätzliche Methoden, Planungs- und Analyseartefakte, Verbesserungen der Projektorganisation oder Anpassungen eines KI-Agenten-Workflows.
 
@@ -218,16 +238,16 @@ Hierzu gehören beispielsweise zusätzliche Methoden, Planungs- und Analyseartef
 - **Bezug zur Evaluation:** Nein.
 
 #### 4.2.3 Teststrategie mit sieben Testarten
-- **Beschreibung & Nutzen:** Die App wird mit Unit-, Whitebox-, Blackbox-, End-to-End-, Smoke-, UI/UX- und Penetrationstests geprüft. Alle laufen automatisch bei jedem Pull Request, ein Smoke-Test zusätzlich täglich gegen die Live-App. Fehler wie der Datenbank-Ausfall vom 16.12. fallen so sofort auf, und Änderungen können nichts Bestehendes unbemerkt kaputt machen.
+- **Beschreibung & Nutzen:** Die App wird mit Unit-, Whitebox-, Blackbox-, End-to-End-, Smoke-, UI/UX- und Penetrationstests geprüft. Alle laufen automatisch bei jedem Pull Request, der Smoke-Test zusätzlich gegen die Deploy Preview, nach jedem Deploy und täglich gegen die Live-App. Fehler wie der Datenbank-Ausfall vom 16.12. fallen so sofort auf, und Änderungen können nichts Bestehendes unbemerkt kaputt machen.
 - **Abgrenzung zum Mindestumfang:** Gefordert sind ein funktionsfähiger Prototyp und eine Evaluation mit Testpersonen. Automatisierte Tests über alle Ebenen, Abdeckungsmessung, Barrierefreiheitsprüfung und ein Penetrationstest gehen darüber hinaus.
 - **Umsetzung:**
-  - 297 automatisierte Tests: 134 mit Vitest (`src/**/*.test.js`), 163 mit Playwright in Chrome auf Handygrösse ([`tests/`](tests)).
-  - Abdeckung von Logik und Server-Code von 41 % auf 98 % (Zweige 48 % → 92 %), Mindestwert in der CI.
+  - 355 automatisierte Tests: 167 mit Vitest (`src/**/*.test.js`), 188 mit Playwright in Chrome auf Handygrösse ([`tests/`](tests)).
+  - Abdeckung von Logik und Server-Code von 41 % auf 99 % (Zweige 48 % → 94 %), Mindestwert in der CI. Die Server-Tests laufen in der CI zusätzlich gegen eine echte MongoDB.
   - Blackbox-Tests aus Äquivalenzklassen und Grenzwerten, E2E-Tests mit den vier Aufgaben aus dem Usability-Test, axe-core (WCAG 2.2 AA) hell und dunkel, Penetrationstest nach OWASP Top 10.
-  - [`.github/workflows/smoke-live.yml`](.github/workflows/smoke-live.yml): Smoke-Test gegen die Live-App nach jedem Deploy und täglich.
-  - Bekannte Befunde sind in den Tests mit ihrer ID markiert (`test.fail`), behobene melden sich von selbst.
-- **Nachweise:** [Testbericht mit allen Testfällen, Befunden und Bewertung](docs/tests/testbericht.md), Testberichte als Artefakte in [GitHub Actions](https://github.com/Atheed03/PT_werkverzeichnis/actions).
-- **Bezug zur Evaluation:** Ja. Die Aufgaben A1–A4 des Usability-Tests laufen als E2E-Tests mit. Der Befund U4 (Verkauf rückgängig machen) stammt aus dem Usability-Test.
+  - [`.github/workflows/smoke-live.yml`](.github/workflows/smoke-live.yml): Smoke-Test gegen die Deploy Preview jedes Pull Requests, nach jedem Deploy und täglich gegen die Live-App.
+  - Zwei Runden: Die Erstprüfung ergab 14 Befunde (keiner kritisch oder hoch, Bewertung 86/100). Alle sind behoben und mit Regressionstests abgesichert (PR [#18](https://github.com/Atheed03/PT_werkverzeichnis/pull/18)), z. B. Login-Bremse, Content Security Policy, Prüfung der Foto-Datei, Tippflächen 44 px. Nachtest: 96/100.
+- **Nachweise:** [Testbericht mit allen Testfällen, Befunden und Bewertung](docs/tests/testbericht.md), Testberichte als Artefakte in [GitHub Actions](https://github.com/Atheed03/PT_werkverzeichnis/actions). PR [#16](https://github.com/Atheed03/PT_werkverzeichnis/pull/16), Issues [#15](https://github.com/Atheed03/PT_werkverzeichnis/issues/15) und [#17](https://github.com/Atheed03/PT_werkverzeichnis/issues/17).
+- **Bezug zur Evaluation:** Ja. Die Aufgaben A1–A4 des Usability-Tests und die umgesetzten Wünsche (4.1.5) laufen als E2E-Tests mit.
 
 ## 5. Projektorganisation [Optional]
 

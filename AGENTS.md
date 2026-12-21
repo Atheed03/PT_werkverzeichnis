@@ -25,7 +25,8 @@ Vitest, Deployment auf Netlify (`@sveltejs/adapter-netlify`).
 - `src/lib/validierung.js` – Validierung der Formulardaten (reine Funktionen, getestet)
 - `src/lib/bild.js`, `src/lib/darstellung.js` – Foto-Prüfung, Hell/Dunkel
 - `src/lib/i18n/` – Wörterbücher DE/EN und `t()`
-- `src/lib/server/auth.js`, `passwort.js` – Login, Sessions, Passwort-Hashing
+- `src/lib/server/auth.js`, `passwort.js`, `bremse.js` – Login, Sessions, Passwort-Hashing, Login-Bremse
+- `src/lib/server/meldung.js` – einmalige Meldungen nach Weiterleitungen (Cookie, nie Text aus der URL)
 - `src/lib/server/bilder.js` – Fotos in MongoDB
 - `src/hooks.server.js` – Session, Zugriffsschutz, Sprache und Darstellung
 - `src/lib/server/db.js` – Verbindung zu MongoDB; ohne `MONGODB_URI` im Dev-Modus In-Memory-Speicher
@@ -43,10 +44,15 @@ Vitest, Deployment auf Netlify (`@sveltejs/adapter-netlify`).
 - Jede Abfrage in `src/lib/server/` filtert nach `userId` der angemeldeten Person.
 - Gestaltung nach Mockup: Schrift Inter, Akzent `#1F5FAD`, Text `#1A1A1A`, Rand 20 px, Felder 48 px, Buttons 52 px.
 
+## Status eines Werks
+
+`geplant` → `verfuegbar` → `reserviert` → `verkauft`. Erlaubte Wechsel prüft `src/routes/werke/[id]/+page.server.js`;
+verkaufen nur aus «verfügbar» oder «reserviert», «Rückgängig» stellt den Status vor dem Verkauf wieder her.
+
 ## Preisformel
 
 `Preis = (Breite + Höhe) × Faktor + Material`, gerundet auf den Rundungsschritt aus den Einstellungen.
-Beispiel: (60 + 80) × 7.5 + 100 = CHF 1'150.
+Beispiel: (60 + 80) × 7.5 + 100 = CHF 1'150. Versand wird danach addiert und nicht gerundet («Preis mit Versand»).
 
 ## Arbeitsregeln
 
