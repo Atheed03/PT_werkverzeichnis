@@ -6,7 +6,8 @@ import {
 	validiereEinstellungen,
 	validiereVerkaufsdatum,
 	validiereRegistrierung,
-	validiereAnmeldung
+	validiereAnmeldung,
+	startStatus
 } from './validierung.js';
 
 const gueltig = {
@@ -75,6 +76,33 @@ describe('validiereWerk', () => {
 		expect(validiereWerk({ ...gueltig, faktor: '16' }).fehler.faktor).toBeDefined();
 	});
 
+	it('liest Beschreibung und Versand (Wünsche aus dem Usability-Test)', () => {
+		const r = validiereWerk({
+			...gueltig,
+			beschreibung: '  Auftrag für Familie Keller\r\nAbgabe März ',
+			versand: '25,50'
+		});
+		expect(r.ok).toBe(true);
+		expect(r.werte.beschreibung).toBe('Auftrag für Familie Keller\nAbgabe März');
+		expect(r.werte.versand).toBe(25.5);
+		expect(validiereWerk(gueltig).werte).toMatchObject({ beschreibung: '', versand: 0 });
+	});
+
+	it('begrenzt Beschreibung (1000 Zeichen) und Versand (0–10 000)', () => {
+		expect(validiereWerk({ ...gueltig, beschreibung: 'x'.repeat(1000) }).ok).toBe(true);
+		expect(validiereWerk({ ...gueltig, beschreibung: 'x'.repeat(1001) }).fehler.beschreibung).toBe(
+			'f.beschreibung_lang'
+		);
+		expect(validiereWerk({ ...gueltig, versand: '-1' }).fehler.versand).toBe('f.versand_bereich');
+		expect(validiereWerk({ ...gueltig, versand: '10001' }).fehler.versand).toBe(
+			'f.versand_bereich'
+		);
+		expect(validiereWerk({ ...gueltig, versand: 'gratis' }).fehler.versand).toBe(
+			'f.versand_bereich'
+		);
+		expect(validiereWerk({ ...gueltig, versand: '10000' }).ok).toBe(true);
+	});
+
 	it('akzeptiert nur Techniken aus der Liste (Befund B1)', () => {
 		expect(validiereWerk({ ...gueltig, technik: 'Keramik' }).ok).toBe(true);
 		expect(validiereWerk({ ...gueltig, technik: '' }).fehler.technik).toBe('f.technik');
@@ -85,6 +113,15 @@ describe('validiereWerk', () => {
 
 	it('lehnt negatives Material ab', () => {
 		expect(validiereWerk({ ...gueltig, material: '-5' }).fehler.material).toBeDefined();
+	});
+});
+
+describe('startStatus', () => {
+	it('erlaubt für neue Werke nur «geplant» oder «verfügbar»', () => {
+		expect(startStatus('geplant')).toBe('geplant');
+		expect(startStatus('verfuegbar')).toBe('verfuegbar');
+		expect(startStatus('verkauft')).toBe('verfuegbar');
+		expect(startStatus(null)).toBe('verfuegbar');
 	});
 });
 
@@ -109,8 +146,13 @@ describe('validiereEinstellungen', () => {
 	});
 
 	it('lehnt unbekannte Werte ab', () => {
-		const r = validiereEinstellungen(fd({ standardfaktor: '20', waehrung: 'USD', rundung: '3' }));
+		const r = validiereEinstellungen(fd({ standardfaktor: '20', waehrung: 'GBP', rundung: '3' }));
 		expect(Object.keys(r.fehler).sort()).toEqual(['rundung', 'standardfaktor', 'waehrung']);
+	});
+
+	it('kennt USD als Währung (Wunsch TP1)', () => {
+		const r = validiereEinstellungen(fd({ standardfaktor: '7.5', waehrung: 'USD', rundung: '10' }));
+		expect(r.ok).toBe(true);
 	});
 });
 

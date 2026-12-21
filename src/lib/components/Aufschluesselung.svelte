@@ -27,6 +27,16 @@
 		</dt>
 		<dd>{formatBetrag(ergebnis.total, waehrung, sprache())}</dd>
 	</div>
+	{#if ergebnis.versand > 0}
+		<div>
+			<dt>{t('preis.versand')}</dt>
+			<dd>{formatBetrag(ergebnis.versand, waehrung, sprache())}</dd>
+		</div>
+		<div class="total">
+			<dt>{t('preis.mit_versand')}</dt>
+			<dd>{formatBetrag(ergebnis.mitVersand, waehrung, sprache())}</dd>
+		</div>
+	{/if}
 </dl>
 
 <style>

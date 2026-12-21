@@ -16,7 +16,10 @@
 	const meldungen = /** @type {Record<string,string>} */ ({
 		gespeichert: 'detail.gespeichert',
 		aktualisiert: 'detail.aktualisiert',
-		verfuegbar: 'detail.verfuegbar'
+		verfuegbar: 'detail.verfuegbar',
+		reserviert: 'detail.reserviert',
+		freigegeben: 'detail.freigegeben',
+		fertig: 'detail.fertig_ok'
 	});
 
 	let verkaufOffen = $state(false);
@@ -77,28 +80,58 @@
 				material: formatBetrag(werk.material, data.waehrung, sprache())
 			})}
 		</p>
+		{#if werk.versand > 0}
+			<p class="details">
+				{t('detail.versand', {
+					versand: formatBetrag(werk.versand, data.waehrung, sprache()),
+					total: formatBetrag(werk.preis + werk.versand, data.waehrung, sprache())
+				})}
+			</p>
+		{/if}
 		{#if werk.status === 'verkauft' && werk.verkauftAm}
 			<p class="details">{t('detail.verkauft_am', { datum: formatDatum(werk.verkauftAm) })}</p>
 		{/if}
 	</section>
 
+	{#if werk.beschreibung}
+		<section class="beschreibung">
+			<h3>{t('detail.beschreibung')}</h3>
+			<p>{werk.beschreibung}</p>
+		</section>
+	{/if}
+
 	<div class="aktionen">
-		{#if werk.status === 'verfuegbar'}
-			<div class="button-reihe">
-				<a class="btn btn-sekundaer" href="/werke/{werk.id}/bearbeiten">{t('allg.bearbeiten')}</a>
+		{#if form?.aktion === 'reserviert' || (form?.aktion === 'verkauft' && form.fehler === 'f.status')}
+			<Meldung art="fehler">{t(form.fehler)}</Meldung>
+		{/if}
+		<div class="button-reihe">
+			<a class="btn btn-sekundaer" href="/werke/{werk.id}/bearbeiten">{t('allg.bearbeiten')}</a>
+			{#if werk.status === 'verfuegbar' || werk.status === 'reserviert'}
 				<button class="btn btn-primaer" onclick={() => (verkaufOffen = true)}>
 					{t('detail.als_verkauft')}
 				</button>
-			</div>
-		{:else}
-			<div class="button-reihe">
-				<a class="btn btn-sekundaer" href="/werke/{werk.id}/bearbeiten">{t('allg.bearbeiten')}</a>
+			{:else}
+				<!-- sold → available again, planned → finished -->
 				<form method="POST" action="?/verfuegbar" use:enhance={absenden}>
-					<button class="btn btn-sekundaer" disabled={sendet}>
-						{t('detail.wieder_verfuegbar')}
+					<button
+						class="btn {werk.status === 'geplant' ? 'btn-primaer' : 'btn-sekundaer'}"
+						disabled={sendet}
+					>
+						{t(werk.status === 'geplant' ? 'detail.fertig' : 'detail.wieder_verfuegbar')}
 					</button>
 				</form>
-			</div>
+			{/if}
+		</div>
+		{#if werk.status === 'verfuegbar'}
+			<form method="POST" action="?/reserviert" use:enhance={absenden}>
+				<button class="btn btn-sekundaer breit" disabled={sendet}>{t('detail.reservieren')}</button>
+			</form>
+		{:else if werk.status === 'reserviert'}
+			<form method="POST" action="?/verfuegbar" use:enhance={absenden}>
+				<button class="btn btn-sekundaer breit" disabled={sendet}>
+					{t('detail.reservierung_aufheben')}
+				</button>
+			</form>
 		{/if}
 		<button class="loeschen" onclick={() => (loeschenOffen = true)}>{t('detail.loeschen')}</button>
 	</div>
@@ -176,6 +209,22 @@
 	}
 	.aktionen form {
 		display: contents;
+	}
+	.breit {
+		width: 100%;
+	}
+	.beschreibung h3 {
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--text-grau);
+		margin-bottom: 4px;
+	}
+	.beschreibung p {
+		font-size: 15px;
+		line-height: 1.5;
+		/* keep the line breaks of the description */
+		white-space: pre-line;
+		overflow-wrap: anywhere;
 	}
 	.loeschen {
 		background: none;

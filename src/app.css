@@ -15,6 +15,8 @@
 	--gruen-hell: light-dark(#e6f4ea, #15301e);
 	--gruen: light-dark(#1e6b3a, #84d6a0);
 	--grau-hell: light-dark(#ecece8, #2e2e2a);
+	--orange: light-dark(#8a4b00, #ffc27a);
+	--orange-hell: light-dark(#fdf0dc, #3a2a14);
 	--rot: light-dark(#b3261e, #ff8f86);
 	--rot-hell: light-dark(#fbeaea, #3b1d1b);
 	--flaeche: light-dark(#ffffff, #1a1a18);

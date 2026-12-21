@@ -1,6 +1,7 @@
 import de from './de.js';
 import en from './en.js';
 import { FAKTOR_MIN, FAKTOR_MAX } from '../preis.js';
+import { BESCHREIBUNG_MAX } from '../validierung.js';
 
 export const SPRACHEN = /** @type {const} */ (['de', 'en']);
 export const SPRACH_COOKIE = 'sprache';
@@ -15,6 +16,7 @@ const STANDARD = {
 	faktorMin: FAKTOR_MIN,
 	faktorMax: FAKTOR_MAX,
 	passwortMin: 8,
+	beschreibungMax: BESCHREIBUNG_MAX,
 	jahr: new Date().getFullYear()
 };
 

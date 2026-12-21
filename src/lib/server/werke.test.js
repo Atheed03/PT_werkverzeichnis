@@ -33,6 +33,8 @@ const daten = (x = {}) => ({
 	jahr: 2026,
 	faktor: 7.5,
 	material: 80,
+	versand: 0,
+	beschreibung: '',
 	...x
 });
 
@@ -50,6 +52,40 @@ describe('erstelleWerk / ladeWerk', () => {
 		expect(werk).toMatchObject({ titel: 'Abendrot', preis: 980, status: 'verfuegbar' });
 		expect(werk?.verkauftAm).toBeNull();
 		expect(werk?.bildId).toBeNull();
+	});
+
+	it('speichert Beschreibung und Versand und kann als «geplant» starten (Wünsche TP1/TP2)', async () => {
+		const id = await erstelleWerk(
+			KIA,
+			daten({ titel: 'Auftrag Keller', beschreibung: 'Balkonblick', versand: 25 }),
+			null,
+			'geplant'
+		);
+		expect(await ladeWerk(KIA, id)).toMatchObject({
+			status: 'geplant',
+			beschreibung: 'Balkonblick',
+			versand: 25,
+			preis: 980
+		});
+	});
+
+	it('liefert für ältere Werke ohne neue Felder sinnvolle Standardwerte', async () => {
+		const { insertedId } = await speicher.db.collection('werke').insertOne({
+			titel: 'Alt',
+			breite: 1,
+			hoehe: 1,
+			faktor: 3,
+			preis: 6,
+			status: 'verfuegbar',
+			userId: KIA,
+			erstelltAm: new Date()
+		});
+		expect(await ladeWerk(KIA, String(insertedId))).toMatchObject({
+			beschreibung: '',
+			versand: 0,
+			material: 0,
+			technik: ''
+		});
 	});
 
 	it('verwendet die Rundung aus den Einstellungen', async () => {
@@ -87,8 +123,14 @@ describe('listeWerke / zaehleWerke', () => {
 		expect((await listeWerke(KIA)).map((w) => w.titel)).toEqual(['B', 'A']);
 		expect((await listeWerke(KIA, 'verkauft')).map((w) => w.titel)).toEqual(['A']);
 		expect((await listeWerke(KIA, 'verfuegbar')).map((w) => w.titel)).toEqual(['B']);
-		expect(await zaehleWerke(KIA)).toEqual({ alle: 2, verfuegbar: 1, verkauft: 1 });
-		expect(await zaehleWerke('niemand')).toEqual({ alle: 0, verfuegbar: 0, verkauft: 0 });
+		expect(await zaehleWerke(KIA)).toEqual({
+			alle: 2,
+			geplant: 0,
+			verfuegbar: 1,
+			reserviert: 0,
+			verkauft: 1
+		});
+		expect(await zaehleWerke('niemand')).toMatchObject({ alle: 0, verfuegbar: 0, verkauft: 0 });
 	});
 });
 
@@ -129,6 +171,16 @@ describe('aktualisiereWerk', () => {
 });
 
 describe('setzeStatus', () => {
+	it('durchläuft geplant → verfügbar → reserviert → verkauft', async () => {
+		const id = await erstelleWerk(KIA, daten(), null, 'geplant');
+		for (const status of /** @type {const} */ (['verfuegbar', 'reserviert'])) {
+			expect(await setzeStatus(KIA, id, status)).toBe(true);
+			expect((await ladeWerk(KIA, id))?.status).toBe(status);
+		}
+		await setzeStatus(KIA, id, 'verkauft', '2026-12-20');
+		expect(await zaehleWerke(KIA)).toMatchObject({ verkauft: 1, reserviert: 0, geplant: 0 });
+	});
+
 	it('setzt verkauft mit Datum und wieder verfügbar ohne Datum', async () => {
 		const id = await erstelleWerk(KIA, daten());
 		expect(await setzeStatus(KIA, id, 'verkauft', '2026-12-16')).toBe(true);
@@ -183,16 +235,24 @@ describe('Einstellungen', () => {
 });
 
 describe('ladeBeispieldaten', () => {
-	it('lädt vier Beispielwerke, aber nur in ein leeres Verzeichnis', async () => {
-		expect(await ladeBeispieldaten(KIA)).toBe(4);
+	it('lädt fünf Beispielwerke, aber nur in ein leeres Verzeichnis', async () => {
+		expect(await ladeBeispieldaten(KIA)).toBe(5);
 		expect(await ladeBeispieldaten(KIA)).toBe(0);
 		const werke = await listeWerke(KIA);
 		expect(werke.map((w) => w.titel)).toEqual([
 			'Morgenlicht',
 			'Rheinufer',
 			'Stille Stunde',
-			'Fragment III'
+			'Fragment III',
+			'Seeblick (Auftrag)'
 		]);
+		expect(await zaehleWerke(KIA)).toMatchObject({
+			alle: 5,
+			verfuegbar: 3,
+			verkauft: 1,
+			geplant: 1
+		});
+		expect(werke.every((w) => w.beschreibung.length > 0)).toBe(true);
 		expect(werke.find((w) => w.titel === 'Rheinufer')?.status).toBe('verkauft');
 		// Stille Stunde: (80 + 100) × 7 + 150 = 1410
 		expect(werke.find((w) => w.titel === 'Stille Stunde')?.preis).toBe(1410);

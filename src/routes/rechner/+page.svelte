@@ -15,6 +15,7 @@
 	let breite = $state('');
 	let hoehe = $state('');
 	let material = $state('');
+	let versand = $state('');
 	let faktor = $state(untrack(() => data.einstellungen.standardfaktor));
 
 	/** @param {string} wert */
@@ -29,13 +30,15 @@
 			hoehe: zahl(hoehe) ?? 0,
 			faktor,
 			material: zahl(material) ?? 0,
+			versand: zahl(versand) ?? 0,
 			rundung: data.einstellungen.rundung
 		})
 	);
 	const w = $derived(data.einstellungen.waehrung);
 	const vollstaendig = $derived((zahl(breite) ?? 0) > 0 && (zahl(hoehe) ?? 0) > 0);
 	const neuLink = $derived(
-		`/werke/neu?breite=${encodeURIComponent(breite)}&hoehe=${encodeURIComponent(hoehe)}&faktor=${faktor}&material=${encodeURIComponent(material)}`
+		'/werke/neu?' +
+			new URLSearchParams({ breite, hoehe, faktor: String(faktor), material, versand }).toString()
 	);
 </script>
 
@@ -75,6 +78,15 @@
 		fehler={pruefe(material)}
 		placeholder="0"
 	/>
+	<Feld
+		label={t('preis.versand_feld', { waehrung: w })}
+		name="versand"
+		inputmode="decimal"
+		bind:value={versand}
+		fehler={pruefe(versand)}
+		hinweis={t('preis.versand_hinweis')}
+		placeholder="0"
+	/>
 	{#if vollstaendig}
 		<Aufschluesselung
 			breite={zahl(breite) ?? 0}
@@ -84,6 +96,8 @@
 			waehrung={w}
 		/>
 		<a class="btn btn-sekundaer" href={neuLink}>{t('rechner.als_werk')}</a>
+		<!-- planned works and commissions (wish from the usability test) -->
+		<a class="btn btn-sekundaer" href="{neuLink}&stand=geplant">{t('rechner.als_geplant')}</a>
 	{/if}
 </div>
 

@@ -25,24 +25,46 @@ export const actions = {
 
 		const werk = await ladeWerk(userId, params.id);
 		if (!werk) error(404, 'f.werk_nicht_gefunden');
+		if (werk.status !== 'verfuegbar' && werk.status !== 'reserviert') {
+			return fail(400, { aktion: 'verkauft', fehler: 'f.status' });
+		}
 		await setzeStatus(userId, params.id, 'verkauft', datum);
 		setzeMeldung(cookies, { art: 'verkauft', titel: werk.titel, id: werk.id, vorher: werk.status });
 		redirect(303, '/');
 	},
 
+	// back to available: after a sale, a reservation or when a planned work is finished
 	verfuegbar: async ({ params, locals }) => {
-		if (!(await setzeStatus(benutzerId(locals), params.id, 'verfuegbar')))
+		const userId = benutzerId(locals);
+		const werk = await ladeWerk(userId, params.id);
+		if (!werk || !(await setzeStatus(userId, params.id, 'verfuegbar'))) {
 			error(404, 'f.werk_nicht_gefunden');
-		redirect(303, `/werke/${params.id}?meldung=verfuegbar`);
+		}
+		/** @type {Record<string, string>} */
+		const meldungen = { geplant: 'fertig', reserviert: 'freigegeben' };
+		const meldung = meldungen[werk.status] ?? 'verfuegbar';
+		redirect(303, `/werke/${params.id}?meldung=${meldung}`);
+	},
+
+	reserviert: async ({ params, locals }) => {
+		const userId = benutzerId(locals);
+		const werk = await ladeWerk(userId, params.id);
+		if (!werk) error(404, 'f.werk_nicht_gefunden');
+		if (werk.status !== 'verfuegbar')
+			return fail(400, { aktion: 'reserviert', fehler: 'f.status' });
+		await setzeStatus(userId, params.id, 'reserviert');
+		redirect(303, `/werke/${params.id}?meldung=reserviert`);
 	},
 
 	// "undo" in the message after a sale: back to the status before, then to the overview
-	rueckgaengig: async ({ params, locals, cookies }) => {
+	rueckgaengig: async ({ request, params, locals, cookies }) => {
 		const userId = benutzerId(locals);
-		const vorher = 'verfuegbar';
+		const vorher =
+			(await request.formData()).get('status') === 'reserviert' ? 'reserviert' : 'verfuegbar';
 		const werk = await ladeWerk(userId, params.id);
-		if (!werk || !(await setzeStatus(userId, params.id, vorher)))
-			error(404, 'f.werk_nicht_gefunden');
+		if (!werk) error(404, 'f.werk_nicht_gefunden');
+		// only a sale can be undone
+		if (werk.status === 'verkauft') await setzeStatus(userId, params.id, vorher);
 		setzeMeldung(cookies, { art: 'rueckgaengig', titel: werk.titel });
 		redirect(303, '/');
 	},

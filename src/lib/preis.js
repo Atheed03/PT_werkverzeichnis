@@ -14,6 +14,7 @@ export const FAKTOR_STANDARD = 7.5;
  * @property {number} faktor artist factor
  * @property {number} [material] material and frame costs
  * @property {number} [rundung] rounding step (e.g. 1, 5, 10, 50)
+ * @property {number} [versand] shipping costs (not rounded, not part of the artwork price)
  */
 
 /**
@@ -21,6 +22,8 @@ export const FAKTOR_STANDARD = 7.5;
  * @property {number} groesse size component: (width + height) × factor
  * @property {number} material material component
  * @property {number} total total price, rounded
+ * @property {number} versand shipping costs
+ * @property {number} mitVersand price for the buyer including shipping
  */
 
 /**
@@ -39,13 +42,15 @@ export function runden(wert, schritt = 1) {
  * @param {PreisEingabe} eingabe
  * @returns {PreisErgebnis}
  */
-export function berechnePreis({ breite, hoehe, faktor, material = 0, rundung = 1 }) {
+export function berechnePreis({ breite, hoehe, faktor, material = 0, rundung = 1, versand = 0 }) {
 	const b = positiv(breite);
 	const h = positiv(hoehe);
 	const f = positiv(faktor);
 	const m = positiv(material);
+	const v = positiv(versand);
 	const groesse = Math.round((b + h) * f * 100) / 100;
-	return { groesse, material: m, total: runden(groesse + m, rundung) };
+	const total = runden(groesse + m, rundung);
+	return { groesse, material: m, total, versand: v, mitVersand: total + v };
 }
 
 /**

@@ -1,5 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { validiereWerk } from '#lib/validierung.js';
+import { validiereWerk, startStatus } from '#lib/validierung.js';
 import { erstelleWerk, listeWerke, ladeEinstellungen } from '#lib/server/werke.js';
 import { benutzerId } from '#lib/server/benutzer.js';
 import { bildAusFormular, loescheBild } from '#lib/server/bilder.js';
@@ -13,7 +13,8 @@ export async function load({ url, locals }) {
 	]);
 	/** @type {Record<string, string>} */
 	const vorlage = {};
-	for (const key of ['breite', 'hoehe', 'faktor', 'material']) {
+	// values handed over from the calculator
+	for (const key of ['breite', 'hoehe', 'faktor', 'material', 'versand', 'stand']) {
 		const wert = url.searchParams.get(key);
 		if (wert) vorlage[key] = wert;
 	}
@@ -35,7 +36,7 @@ export const actions = {
 			const bild = await bildAusFormular(userId, daten);
 			if (bild.fehler) return fail(400, { werte, fehler: { bild: bild.fehler } });
 			bildId = bild.bildId;
-			id = await erstelleWerk(userId, werte, bildId ?? null);
+			id = await erstelleWerk(userId, werte, bildId ?? null, startStatus(daten.get('stand')));
 		} catch (e) {
 			console.error(e);
 			// do not leave an orphaned photo behind

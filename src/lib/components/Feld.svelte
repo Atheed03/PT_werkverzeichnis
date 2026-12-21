@@ -14,7 +14,9 @@
 	 *   placeholder?: string,
 	 *   max?: string,
 	 *   autofocus?: boolean,
-	 *   autocomplete?: import('svelte/elements').FullAutoFill
+	 *   autocomplete?: import('svelte/elements').FullAutoFill,
+	 *   mehrzeilig?: boolean,
+	 *   maxlength?: number
 	 * }}
 	 */
 	let {
@@ -30,7 +32,9 @@
 		placeholder = '',
 		max,
 		autofocus = false,
-		autocomplete
+		autocomplete,
+		mehrzeilig = false,
+		maxlength
 	} = $props();
 
 	const id = $props.id();
@@ -56,6 +60,16 @@
 				{/if}
 			{/each}
 		</select>
+	{:else if mehrzeilig}
+		<textarea
+			{id}
+			{name}
+			{placeholder}
+			{maxlength}
+			rows="4"
+			bind:value
+			aria-invalid={!!fehler}
+			aria-describedby={fehler ? `${id}-f` : hinweis ? `${id}-h` : undefined}></textarea>
 	{:else}
 		<!-- svelte-ignore a11y_autofocus -->
 		<input
@@ -91,6 +105,18 @@
 		font-size: 13px;
 		font-weight: 500;
 	}
+	textarea {
+		width: 100%;
+		min-height: 104px;
+		padding: 12px 14px;
+		border: 1px solid var(--rand);
+		border-radius: 10px;
+		background: var(--flaeche);
+		font: inherit;
+		font-size: 16px;
+		line-height: 1.4;
+		resize: vertical;
+	}
 	input,
 	select {
 		height: 48px;
@@ -110,10 +136,12 @@
 		background-size: 18px;
 	}
 	input:focus,
+	textarea:focus,
 	select:focus {
 		border-color: var(--akzent);
 	}
 	.fehlerhaft input,
+	.fehlerhaft textarea,
 	.fehlerhaft select {
 		border-color: var(--rot);
 		background: var(--rot-hell);

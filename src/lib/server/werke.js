@@ -6,10 +6,13 @@ import morgenlicht from './beispielbilder/morgenlicht.jpg?inline';
 import rheinufer from './beispielbilder/rheinufer.jpg?inline';
 import stilleStunde from './beispielbilder/stille-stunde.jpg?inline';
 import fragment from './beispielbilder/fragment-iii.jpg?inline';
+import seeblick from './beispielbilder/seeblick.jpg?inline';
 import { berechnePreis, FAKTOR_STANDARD } from '#lib/preis.js';
+import { STATUS } from '#lib/validierung.js';
 
 /**
- * @typedef {'verfuegbar' | 'verkauft'} Status
+ * @typedef {import('#lib/validierung.js').STATUS[number]} Status
+ *   geplant (planned, e.g. a commission) → verfuegbar → reserviert → verkauft
  *
  * @typedef {Object} Werk
  * @property {string} id
@@ -20,6 +23,8 @@ import { berechnePreis, FAKTOR_STANDARD } from '#lib/preis.js';
  * @property {number | null} jahr
  * @property {number} faktor
  * @property {number} material
+ * @property {number} versand
+ * @property {string} beschreibung
  * @property {number} preis
  * @property {Status} status
  * @property {string | null} verkauftAm
@@ -57,6 +62,8 @@ function toWerk(doc) {
 		jahr: doc.jahr ?? null,
 		faktor: doc.faktor,
 		material: doc.material ?? 0,
+		versand: doc.versand ?? 0,
+		beschreibung: doc.beschreibung ?? '',
 		preis: doc.preis,
 		status: doc.status,
 		verkauftAm: doc.verkauftAm ?? null,
@@ -98,16 +105,20 @@ export async function listeWerke(userId, status = null) {
 }
 
 /**
+ * Number of works in total and per status.
  * @param {string} userId
- * @returns {Promise<{ alle: number, verfuegbar: number, verkauft: number }>}
+ * @returns {Promise<Record<Status | 'alle', number>>}
  */
 export async function zaehleWerke(userId) {
 	const col = await werkeCollection();
-	const [alle, verfuegbar] = await Promise.all([
+	const [alle, ...proStatus] = await Promise.all([
 		col.countDocuments({ userId }),
-		col.countDocuments({ userId, status: 'verfuegbar' })
+		...STATUS.map((status) => col.countDocuments({ userId, status }))
 	]);
-	return { alle, verfuegbar, verkauft: alle - verfuegbar };
+	return /** @type {Record<Status | 'alle', number>} */ ({
+		alle,
+		...Object.fromEntries(STATUS.map((s, i) => [s, proStatus[i]]))
+	});
 }
 
 /**
@@ -127,9 +138,10 @@ export async function ladeWerk(userId, id) {
  * @param {string} userId
  * @param {import('#lib/validierung.js').WerkDaten} daten
  * @param {string | null} [bildId]
+ * @param {'verfuegbar' | 'geplant'} [status]
  * @returns {Promise<string>} id of the new work
  */
-export async function erstelleWerk(userId, daten, bildId = null) {
+export async function erstelleWerk(userId, daten, bildId = null, status = 'verfuegbar') {
 	const { rundung } = await ladeEinstellungen(userId);
 	const res = await (
 		await werkeCollection()
@@ -137,7 +149,7 @@ export async function erstelleWerk(userId, daten, bildId = null) {
 		...mitPreis(daten, rundung),
 		userId,
 		bildId,
-		status: 'verfuegbar',
+		status,
 		verkauftAm: null,
 		erstelltAm: new Date()
 	});
@@ -245,6 +257,8 @@ const BEISPIELE = [
 		jahr: 2026,
 		faktor: 7.5,
 		material: 100,
+		versand: 0,
+		beschreibung: 'Sonnenaufgang über den Hügeln, in warmen Acryl-Lasuren gemalt.',
 		status: 'verfuegbar',
 		verkauftAm: null,
 		bild: morgenlicht
@@ -257,6 +271,8 @@ const BEISPIELE = [
 		jahr: 2025,
 		faktor: 6,
 		material: 80,
+		versand: 35,
+		beschreibung: 'Abendstimmung am Rhein. An der Herbstausstellung verkauft und verschickt.',
 		status: 'verkauft',
 		verkauftAm: '2026-10-12',
 		bild: rheinufer
@@ -269,6 +285,8 @@ const BEISPIELE = [
 		jahr: 2025,
 		faktor: 7,
 		material: 150,
+		versand: 0,
+		beschreibung: 'Farbfelder in Blau, entstanden in ruhigen Morgenstunden im Atelier.',
 		status: 'verfuegbar',
 		verkauftAm: null,
 		bild: stilleStunde
@@ -281,9 +299,26 @@ const BEISPIELE = [
 		jahr: 2026,
 		faktor: 8,
 		material: 40,
+		versand: 0,
+		beschreibung: 'Dritte Arbeit der Serie «Fragmente»: Papier, Acryl und Tusche.',
 		status: 'verfuegbar',
 		verkauftAm: null,
 		bild: fragment
+	},
+	{
+		titel: 'Seeblick (Auftrag)',
+		technik: 'Aquarell',
+		breite: 40,
+		hoehe: 30,
+		jahr: 2026,
+		faktor: 7,
+		material: 60,
+		versand: 25,
+		beschreibung:
+			'Auftragsarbeit: Blick vom Balkon auf den See. Skizze ist abgesegnet, Abgabe im März.',
+		status: 'geplant',
+		verkauftAm: null,
+		bild: seeblick
 	}
 ];
 
