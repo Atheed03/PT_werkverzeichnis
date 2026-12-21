@@ -65,9 +65,9 @@
 	.zurueck {
 		display: grid;
 		place-items: center;
-		width: 36px;
-		height: 36px;
-		margin-left: -8px;
+		width: 44px;
+		height: 44px;
+		margin-left: -12px;
 		border-radius: 50%;
 		border: none;
 		background: none;

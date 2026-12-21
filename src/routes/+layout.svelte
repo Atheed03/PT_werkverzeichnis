@@ -12,6 +12,7 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 	<title>{t('app.name')}</title>
+	<meta name="description" content={t('app.beschreibung')} />
 </svelte:head>
 
 <div class="app">

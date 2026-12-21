@@ -36,17 +36,23 @@ function anfrage(pfad, { cookies = {}, sprache = 'de-CH,de;q=0.9' } = {}) {
 	return { event, geloescht };
 }
 
-/** Runs the hook and returns either the redirect target or the rendered html. */
+/**
+ * Runs the hook and returns either the redirect target or the rendered html.
+ * @returns {Promise<{ umleitung?: string, html?: string, header?: Headers }>}
+ */
 async function fuehreAus(/** @type {any} */ event) {
 	try {
-		const html = await handle({
+		const antwort = await handle({
 			event,
 			resolve: /** @type {any} */ (
 				async (/** @type {any} */ _e, /** @type {any} */ opt) =>
-					opt.transformPageChunk({ html: '<html lang="%lang%" data-design="%design%">' })
+					new Response(
+						opt.transformPageChunk({ html: '<html lang="%lang%" data-design="%design%">' }),
+						{ headers: { 'content-type': 'text/html' } }
+					)
 			)
 		});
-		return { html };
+		return { html: await antwort.text(), header: antwort.headers };
 	} catch (e) {
 		const r = /** @type {any} */ (e);
 		if (r?.status === 303) return { umleitung: r.location };
@@ -132,6 +138,16 @@ describe('Sprache und Darstellung', () => {
 		const { html } = await fuehreAus(event);
 		expect(html).not.toContain('<script>');
 		expect(html).toMatch(/^<html lang="de-CH" data-design="(system|hell|dunkel)">$/);
+	});
+});
+
+describe('Sicherheits-Header (Befund S3)', () => {
+	it('setzt nosniff, Schutz vor Einbetten, Referrer- und Permissions-Policy', async () => {
+		const { header } = await fuehreAus(anfrage('/login').event);
+		expect(header?.get('x-content-type-options')).toBe('nosniff');
+		expect(header?.get('x-frame-options')).toBe('DENY');
+		expect(header?.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+		expect(header?.get('permissions-policy')).toContain('camera=()');
 	});
 });
 

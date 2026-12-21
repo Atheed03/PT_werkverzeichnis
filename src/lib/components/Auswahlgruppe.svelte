@@ -56,7 +56,7 @@
 		background: var(--grau-hell);
 	}
 	label {
-		height: 40px;
+		height: 44px;
 		display: grid;
 		place-items: center;
 		border-radius: 9px;

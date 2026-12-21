@@ -2,7 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { validiereWerk } from '#lib/validierung.js';
 import { ladeWerk, aktualisiereWerk, listeWerke, ladeEinstellungen } from '#lib/server/werke.js';
 import { benutzerId } from '#lib/server/benutzer.js';
-import { bildAusFormular } from '#lib/server/bilder.js';
+import { bildAusFormular, loescheBild } from '#lib/server/bilder.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ params, locals }) {
@@ -24,13 +24,19 @@ export const actions = {
 		if (!ok) return fail(400, { werte, fehler });
 
 		const userId = benutzerId(locals);
+		// check first, so no photo is stored for a work that does not exist
+		if (!(await ladeWerk(userId, params.id))) error(404, 'f.werk_nicht_gefunden');
 		let gefunden;
+		/** @type {string | null | undefined} */
+		let neuesBild;
 		try {
 			const bild = await bildAusFormular(userId, daten);
 			if (bild.fehler) return fail(400, { werte, fehler: { bild: bild.fehler } });
+			neuesBild = bild.bildId;
 			gefunden = await aktualisiereWerk(userId, params.id, werte, bild);
 		} catch (e) {
 			console.error(e);
+			await loescheBild(userId, neuesBild).catch(() => {});
 			return fail(500, {
 				werte,
 				fehler: {},

@@ -133,18 +133,15 @@ test.describe('Werk erfassen (/werke/neu)', () => {
 		await expect(page.getByText('CHF 985', { exact: true })).toBeVisible();
 	});
 
-	// Befund B1: Technik ist in der Oberfläche eine Auswahlliste, der Server nimmt aber jeden Text an.
-	test.fail(
-		'W33 Technik ausserhalb der Liste → abgelehnt (Befund B1)',
-		async ({ request, baseURL }) => {
-			await registriere(request, /** @type {string} */ (baseURL));
-			const res = await aktion(request, /** @type {string} */ (baseURL), '/werke/neu', {
-				...GUELTIGES_WERK,
-				technik: 'x'.repeat(5000)
-			});
-			expect(res.type).toBe('failure');
-		}
-	);
+	// Befund B1 (behoben, Regressionstest): Technik ist in der Oberfläche eine Auswahlliste, der Server nimmt aber jeden Text an.
+	test('W33 Technik ausserhalb der Liste → abgelehnt (Befund B1)', async ({ request, baseURL }) => {
+		await registriere(request, /** @type {string} */ (baseURL));
+		const res = await aktion(request, /** @type {string} */ (baseURL), '/werke/neu', {
+			...GUELTIGES_WERK,
+			technik: 'x'.repeat(5000)
+		});
+		expect(res.type).toBe('failure');
+	});
 });
 
 test.describe('Verkaufsdatum (/werke/[id]?/verkauft)', () => {
@@ -166,16 +163,13 @@ test.describe('Verkaufsdatum (/werke/[id]?/verkauft)', () => {
 		});
 	}
 
-	// Befund B2: JavaScript macht aus dem 30. Februar still den 2. März.
-	test.fail(
-		'D07 «2026-02-30» (gibt es nicht) → abgelehnt (Befund B2)',
-		async ({ request, baseURL }) => {
-			pruefe(
-				await verkaufe(request, /** @type {string} */ (baseURL), '2026-02-30'),
-				'f.datum_ungueltig'
-			);
-		}
-	);
+	// Befund B2 (behoben, Regressionstest): JavaScript macht aus dem 30. Februar still den 2. März.
+	test('D07 «2026-02-30» (gibt es nicht) → abgelehnt (Befund B2)', async ({ request, baseURL }) => {
+		pruefe(
+			await verkaufe(request, /** @type {string} */ (baseURL), '2026-02-30'),
+			'f.datum_ungueltig'
+		);
+	});
 });
 
 test.describe('Registrieren und Anmelden', () => {

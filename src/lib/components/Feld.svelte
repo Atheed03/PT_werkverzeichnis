@@ -99,7 +99,8 @@
 		border: 1px solid var(--rand);
 		border-radius: 10px;
 		background: var(--flaeche);
-		font-size: 15px;
+		/* at least 16 px, otherwise iOS Safari zooms in when the field is tapped */
+		font-size: 16px;
 	}
 	select {
 		appearance: none;

@@ -1,6 +1,11 @@
 import { ObjectId } from 'mongodb';
 import { getDb } from './db.js';
-import { loescheBild } from './bilder.js';
+import { loescheBild, speichereBildDaten } from './bilder.js';
+// example pictures, painted for this app (inlined into the server bundle)
+import morgenlicht from './beispielbilder/morgenlicht.jpg?inline';
+import rheinufer from './beispielbilder/rheinufer.jpg?inline';
+import stilleStunde from './beispielbilder/stille-stunde.jpg?inline';
+import fragment from './beispielbilder/fragment-iii.jpg?inline';
 import { berechnePreis, FAKTOR_STANDARD } from '#lib/preis.js';
 
 /**
@@ -229,7 +234,7 @@ export async function speichereEinstellungen(userId, werte) {
 
 /**
  * Example works for a quick start and for usability tests.
- * @type {Array<import('#lib/validierung.js').WerkDaten & { status: Status, verkauftAm: string | null }>}
+ * @type {Array<import('#lib/validierung.js').WerkDaten & { status: Status, verkauftAm: string | null, bild: string }>}
  */
 const BEISPIELE = [
 	{
@@ -241,7 +246,8 @@ const BEISPIELE = [
 		faktor: 7.5,
 		material: 100,
 		status: 'verfuegbar',
-		verkauftAm: null
+		verkauftAm: null,
+		bild: morgenlicht
 	},
 	{
 		titel: 'Rheinufer',
@@ -252,7 +258,8 @@ const BEISPIELE = [
 		faktor: 6,
 		material: 80,
 		status: 'verkauft',
-		verkauftAm: '2026-10-12'
+		verkauftAm: '2026-10-12',
+		bild: rheinufer
 	},
 	{
 		titel: 'Stille Stunde',
@@ -263,7 +270,8 @@ const BEISPIELE = [
 		faktor: 7,
 		material: 150,
 		status: 'verfuegbar',
-		verkauftAm: null
+		verkauftAm: null,
+		bild: stilleStunde
 	},
 	{
 		titel: 'Fragment III',
@@ -274,7 +282,8 @@ const BEISPIELE = [
 		faktor: 8,
 		material: 40,
 		status: 'verfuegbar',
-		verkauftAm: null
+		verkauftAm: null,
+		bild: fragment
 	}
 ];
 
@@ -288,10 +297,13 @@ export async function ladeBeispieldaten(userId) {
 	if ((await col.countDocuments({ userId })) > 0) return 0;
 	const { rundung } = await ladeEinstellungen(userId);
 	const jetzt = Date.now();
-	for (const [i, beispiel] of BEISPIELE.entries()) {
+	for (const [i, { bild, ...beispiel }] of BEISPIELE.entries()) {
+		const daten = Buffer.from(bild.slice(bild.indexOf(',') + 1), 'base64');
+		const bildId = await speichereBildDaten(userId, 'image/jpeg', daten);
 		await col.insertOne({
 			...mitPreis(beispiel, rundung),
 			userId,
+			bildId,
 			erstelltAm: new Date(jetzt - i * 60_000)
 		});
 	}

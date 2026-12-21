@@ -51,8 +51,8 @@ describe('validiereWerk', () => {
 		expect(Object.keys(r.fehler).sort()).toEqual(['breite', 'hoehe', 'titel']);
 	});
 
-	it('lässt Jahr, Technik und Material leer zu', () => {
-		const r = validiereWerk({ ...gueltig, jahr: '', technik: '', material: '' });
+	it('lässt Jahr und Material leer zu', () => {
+		const r = validiereWerk({ ...gueltig, jahr: '', material: '' });
 		expect(r.ok).toBe(true);
 		expect(r.werte.jahr).toBeNull();
 		expect(r.werte.material).toBe(0);
@@ -75,6 +75,14 @@ describe('validiereWerk', () => {
 		expect(validiereWerk({ ...gueltig, faktor: '16' }).fehler.faktor).toBeDefined();
 	});
 
+	it('akzeptiert nur Techniken aus der Liste (Befund B1)', () => {
+		expect(validiereWerk({ ...gueltig, technik: 'Keramik' }).ok).toBe(true);
+		expect(validiereWerk({ ...gueltig, technik: '' }).fehler.technik).toBe('f.technik');
+		expect(validiereWerk({ ...gueltig, technik: 'x'.repeat(5000) }).fehler.technik).toBe(
+			'f.technik'
+		);
+	});
+
 	it('lehnt negatives Material ab', () => {
 		expect(validiereWerk({ ...gueltig, material: '-5' }).fehler.material).toBeDefined();
 	});
@@ -82,7 +90,7 @@ describe('validiereWerk', () => {
 
 describe('validiereSchritt1', () => {
 	it('prüft nur die Felder von Schritt 1', () => {
-		expect(validiereSchritt1({ titel: 'A', breite: '10', hoehe: '10' })).toEqual({});
+		expect(validiereSchritt1({ titel: 'A', technik: 'Öl', breite: '10', hoehe: '10' })).toEqual({});
 	});
 });
 
@@ -118,6 +126,17 @@ describe('validiereVerkaufsdatum', () => {
 		expect(validiereVerkaufsdatum('2026-11-26', heute).fehler).toBe('f.datum_zukunft');
 		expect(validiereVerkaufsdatum('25.11.2026', heute).fehler).toBeDefined();
 		expect(validiereVerkaufsdatum(null, heute).fehler).toBeDefined();
+	});
+
+	it.each(['2026-02-30', '2026-02-29', '2026-04-31', '2026-13-01', '2026-00-10'])(
+		'lehnt das unmögliche Datum %s ab (Befund B2)',
+		(datum) => {
+			expect(validiereVerkaufsdatum(datum, heute).fehler).toBe('f.datum_ungueltig');
+		}
+	);
+
+	it('akzeptiert den 29. Februar in einem Schaltjahr', () => {
+		expect(validiereVerkaufsdatum('2024-02-29', heute)).toEqual({ datum: '2024-02-29' });
 	});
 });
 

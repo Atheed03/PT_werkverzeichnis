@@ -82,8 +82,10 @@ test.describe('Aufgaben aus dem Usability-Test', () => {
 		await expect(dialog).toBeVisible();
 		await dialog.getByRole('button', { name: 'Bestätigen' }).click();
 
-		await warteAuf(page, /\/\?meldung=verkauft/);
-		await expect(page.getByRole('status')).toContainText('Stille Stunde');
+		await warteAuf(page, '/');
+		await expect(page.getByRole('status')).toContainText(
+			'«Stille Stunde» ist als verkauft markiert'
+		);
 		await expect(page.getByRole('link', { name: /^Stille Stunde/ })).toContainText('Verkauft');
 
 		await page.getByRole('link', { name: /^Stille Stunde/ }).click();
@@ -92,6 +94,24 @@ test.describe('Aufgaben aus dem Usability-Test', () => {
 		await warteAuf(page, /meldung=verfuegbar/);
 		await expect(page.locator('main')).toContainText('Verfügbar');
 		await expect(page.getByRole('button', { name: 'Als verkauft' })).toBeVisible();
+	});
+
+	test('A2b: Verkauf direkt in der Meldung rückgängig machen (Wunsch TP2, Befund U4)', async ({
+		page,
+		baseURL
+	}) => {
+		const ids = await beispieldaten(page, /** @type {string} */ (baseURL));
+		await oeffne(page, `/werke/${ids['Stille Stunde']}`);
+		await page.getByRole('button', { name: 'Als verkauft' }).click();
+		await page.getByRole('dialog').getByRole('button', { name: 'Bestätigen' }).click();
+		await warteAuf(page, '/');
+
+		await page.getByRole('status').getByRole('button', { name: 'Rückgängig' }).click();
+		await expect(page.getByRole('status')).toContainText(
+			'Verkauf von «Stille Stunde» rückgängig gemacht'
+		);
+		await expect(page.getByRole('link', { name: /^Stille Stunde/ })).toContainText('Verfügbar');
+		await expect(page.getByText('4 Werke · 3 verfügbar')).toBeVisible();
 	});
 
 	test('A3: Schnellrechner 40 × 40 cm + CHF 50 → CHF 650, Faktor 10 → CHF 850', async ({
@@ -147,7 +167,8 @@ test.describe('Werke verwalten', () => {
 
 		await page.getByRole('button', { name: 'Werk löschen' }).click();
 		await dialog.getByRole('button', { name: /löschen/i }).click();
-		await warteAuf(page, /meldung=geloescht/);
+		await warteAuf(page, '/');
+		await expect(page.getByRole('status')).toContainText('«Morgenlicht» wurde gelöscht');
 		await expect(page.locator('main li')).toHaveCount(3);
 		await expect(page.getByRole('link', { name: /^Morgenlicht/ })).toHaveCount(0);
 	});

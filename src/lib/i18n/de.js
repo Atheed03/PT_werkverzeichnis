@@ -3,6 +3,8 @@ export default {
 	// app
 	'app.name': 'Werkverzeichnis',
 	'app.titel': '{seite} · Werkverzeichnis',
+	'app.beschreibung':
+		'Werkverzeichnis und Preisrechner für selbständige Künstlerinnen und Künstler: Werke erfassen, Preise berechnen, Verkäufe festhalten.',
 	'nav.label': 'Hauptnavigation',
 	'nav.werke': 'Werke',
 	'nav.rechner': 'Rechner',
@@ -54,7 +56,7 @@ export default {
 	'werke.anzahl_eins': '1 Werk · {verfuegbar} verfügbar',
 	'werke.anzahl': '{anzahl} Werke · {verfuegbar} verfügbar',
 	'werke.neu': 'Neu',
-	'werke.neu_label': 'Neues Werk erfassen',
+	'werke.neu_zusatz': ': Werk erfassen',
 	'werke.filter_label': 'Nach Status filtern',
 	'werke.filter_alle': 'Alle',
 	'werke.keins_verkauft': 'Noch kein Werk verkauft.',
@@ -64,6 +66,8 @@ export default {
 	'werke.erstes': 'Erstes Werk erfassen',
 	'werke.beispieldaten': 'Beispieldaten laden',
 	'meldung.verkauft': '«{titel}» ist als verkauft markiert.',
+	'meldung.rueckgaengig': 'Rückgängig',
+	'meldung.rueckgaengig_ok': 'Verkauf von «{titel}» rückgängig gemacht.',
 	'meldung.geloescht': '«{titel}» wurde gelöscht.',
 	'meldung.beispieldaten': 'Vier Beispielwerke wurden geladen. Du kannst sie jederzeit löschen.',
 
@@ -177,6 +181,7 @@ export default {
 	'f.faktor_bereich': 'Der Faktor muss zwischen {faktorMin} und {faktorMax} liegen.',
 	'f.material_bereich': "Bitte gib einen Betrag zwischen 0 und 100'000 ein.",
 	'f.positive_zahl': 'Bitte gib eine positive Zahl ein.',
+	'f.technik': 'Bitte wähle eine Technik aus der Liste.',
 	'f.waehrung': 'Bitte wähle eine Währung.',
 	'f.rundung': 'Bitte wähle eine Rundung.',
 	'f.datum_ungueltig': 'Bitte gib ein gültiges Datum ein.',
@@ -190,6 +195,8 @@ export default {
 	'f.passwort_kurz': 'Das Passwort muss mindestens {passwortMin} Zeichen lang sein.',
 	'f.passwort_lang': 'Das Passwort ist zu lang.',
 	'f.login_falsch': 'E-Mail oder Passwort ist falsch.',
+	'f.zu_viele_versuche':
+		'Zu viele Fehlversuche. Aus Sicherheitsgründen kannst du dich erst in {minuten} Minuten wieder anmelden.',
 	'f.bild_format': 'Bitte wähle ein Foto im Format JPEG, PNG oder WebP.',
 	'f.bild_gross': 'Das Foto ist zu gross (maximal 5 MB).',
 	'f.bild_nicht_gefunden': 'Bild nicht gefunden.',

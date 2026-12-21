@@ -26,7 +26,11 @@
 			};
 		}}
 	>
-		{#if form?.meldung}<Meldung art="fehler">{t(form.meldung)}</Meldung>{/if}
+		{#if form?.meldung}
+			<Meldung art="fehler">
+				{t(form.meldung, { minuten: /** @type {any} */ (form).minuten ?? 15 })}
+			</Meldung>
+		{/if}
 		<Feld
 			label={t('konto.email')}
 			name="email"

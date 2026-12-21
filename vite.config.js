@@ -10,7 +10,23 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			// Content Security Policy: only own scripts (with nonce), no embedding in other sites
+			csp: {
+				mode: 'auto',
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self'],
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': ['self', 'data:', 'blob:'],
+					'font-src': ['self'],
+					'connect-src': ['self'],
+					'form-action': ['self'],
+					'frame-ancestors': ['none'],
+					'base-uri': ['self'],
+					'object-src': ['none']
+				}
+			}
 		})
 	],
 	test: {
@@ -19,7 +35,7 @@ export default defineConfig({
 			provider: 'v8',
 			// logic and server code; Svelte components are covered by the Playwright tests
 			include: ['src/lib/**/*.js', 'src/hooks.server.js'],
-			exclude: ['**/*.test.js'],
+			exclude: ['**/*.test.js', 'src/lib/server/test-datenbank.js'],
 			reporter: ['text', 'html', 'json-summary'],
 			thresholds: { statements: 90, branches: 85, functions: 90, lines: 90 }
 		},
