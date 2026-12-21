@@ -43,12 +43,20 @@ jobs:
             if [ -n "$URL" ]; then
               echo "Deploy Preview: $URL"
               echo "BASE_URL=$URL" >> "$GITHUB_ENV"
+              # Netlify can protect previews with a login (401); then the preview cannot be
+              # tested from here. The production build is still tested in ci.yml (project smoke).
+              STATUS=$(curl -s -o /dev/null -w '%{http_code}' "$URL/login")
+              if [ "$STATUS" = "401" ]; then
+                echo "::notice::Deploy Preview ist geschützt (401). Smoke-Test läuft nach dem Merge gegen die Produktion."
+                echo "SMOKE_UEBERSPRINGEN=1" >> "$GITHUB_ENV"
+              fi
               exit 0
             fi
             sleep 10
           done
           echo "Die Deploy Preview wurde nach 10 Minuten nicht fertig." && exit 1
       - name: Smoke-Test
+        if: env.SMOKE_UEBERSPRINGEN != '1'
         run: npm run test:smoke
       - name: Testbericht hochladen
         if: always()
