@@ -1,0 +1,41 @@
+name: Smoke-Test Live
+
+# Read-only checks against the deployed app (no accounts, no data):
+# after every merge, every morning, and manually.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tests/smoke/**'
+      - '.github/workflows/smoke-live.yml'
+
+env:
+  BASE_URL: https://werkverzeichnis-atheed.netlify.app
+
+jobs:
+  smoke:
+    name: Smoke-Test gegen ${{ github.event_name == 'pull_request' && 'Produktion (Stand main)' || 'Produktion' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Auf Netlify-Deploy warten
+        if: github.event_name == 'push'
+        run: sleep 120
+      - name: Smoke-Test
+        run: npm run test:smoke
+      - name: Testbericht hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-bericht
+          path: playwright-report/
+          retention-days: 14

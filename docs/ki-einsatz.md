@@ -135,3 +135,23 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 - Alle bisherigen Playwright-Tests auf Deutsch laufen weiter. Neuer englischer Durchlauf mit Screenshots (Login mit Fehlern, Übersicht, Detail, Formular mit Fehlern, Preis, Einstellungen) und Zurückschalten auf Deutsch.
 
 **Was nicht funktioniert hat:** Nach der Umstellung schlugen die Tests fehl, weil der Test-Browser Englisch als Sprache meldet und die App darum auf Englisch startete. Das war richtiges Verhalten, die Tests setzen jetzt `de-CH` fest.
+
+### 21.12.2026 – Tests auf allen Ebenen und Review (Issue #15)
+
+**Auftrag an den Agent:** Blackbox-, Whitebox-, Unit-, End-to-End-, Smoke-, UI/UX- und Penetrationstests durchführen, eine Review schreiben und die App mit 1–100 Punkten bewerten.
+
+**Was der Agent gemacht hat:**
+
+- 76 neue Vitest-Tests für Server-Code und Hook (In-Memory-DB, Attrappe für den MongoDB-Treiber). Abdeckung von 41 % auf 98 %.
+- Playwright eingerichtet (Chrome, 402 × 874 px, de-CH) mit fünf Projekten: E2E (u. a. Aufgaben A1–A4 aus dem Usability-Test), Blackbox (59 Grenzwert-Fälle), Sicherheit (OWASP Top 10), UI/UX (axe-core hell/dunkel, Tippflächen, Tastatur) und Smoke (Produktions-Build und Live-App).
+- CI um Abdeckung und Browser-Tests erweitert, neuer Workflow für den Live-Smoke-Test.
+- Lighthouse, `npm audit`, Suche nach Geheimnissen in Git-Historie und Browser-Code.
+- Testbericht mit 14 Befunden und Bewertung (86/100) in `docs/tests/testbericht.md`.
+- Neue Dev-Abhängigkeiten, nur für Tests: `@playwright/test`, `@axe-core/playwright`, `@vitest/coverage-v8`.
+
+**Wie geprüft:** Alle Tests zweimal komplett laufen lassen, einmal wie in der CI mit frisch gestarteten Servern: 134 Vitest- und 163 Playwright-Tests grün. Jeder Befund wurde von Hand nachgestellt (curl bzw. Browser), bevor er in den Bericht kam.
+
+**Was nicht funktioniert hat:**
+
+- Der erste CSRF-Test meldete eine Lücke. Ursache: SvelteKit schaltet die Prüfung im Dev-Server ab. Gegen den Produktions-Build gibt es korrekt 403. Der Test läuft jetzt gegen den Produktions-Build.
+- Der Open-Redirect-Verdacht (`/\boese.example`) liess sich im Browser nicht ausnutzen, weil SvelteKit externe Weiterleitungen selbst blockiert. Er wurde von «mittel» auf «niedrig» herabgestuft.
