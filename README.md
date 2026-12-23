@@ -8,10 +8,10 @@
 | Verfasser/in | Atheed Mohamed, W.BA.WIN.25HS.VZBISb |
 | GitHub-Repository | https://github.com/Atheed03/PT_werkverzeichnis |
 | Aktuelle App | https://werkverzeichnis-atheed.netlify.app |
-| Getestete Version | _[Link; Commit/Tag]_ |
-| Testzugänge | Nicht erforderlich |
-| Figma / Referenz-Mockup | _[Direkter Link]_ |
-| Weitere Artefakte [Optional] | _[Links, z. B. User Journey Map oder Projektboard]_ |
+| Getestete Version | Commit [`99c0ec0`](https://github.com/Atheed03/PT_werkverzeichnis/commit/99c0ec0) (Usability-Test 16.12.2026), separat deployt: [Permalink des Netlify-Deploys vom 16.12.2026](https://6b228c2ea1a7c34404315ab4--werkverzeichnis-atheed.netlify.app) |
+| Testzugänge | Eigenes Konto unter [/registrieren](https://werkverzeichnis-atheed.netlify.app/registrieren) anlegen (ohne E-Mail-Bestätigung), danach «Beispieldaten laden». Zusätzlich ein Testkonto mit Daten: Zugangsdaten im Kommentarfeld der Moodle-Abgabe. |
+| Figma / Referenz-Mockup | _[Figma-Prototype-Link einfügen]_ |
+| Weitere Artefakte [Optional] | [Personas](#31-understand--define), [User Journey Map](#33-decide), [Usability-Protokoll](docs/usability/protokoll.md), [Issue Map](docs/usability/issue-map.png), [Testbericht](docs/tests/testbericht.md), [KI-Protokoll](docs/ki-einsatz.md), [Issues](https://github.com/Atheed03/PT_werkverzeichnis/issues?q=is%3Aissue), [Pull Requests](https://github.com/Atheed03/PT_werkverzeichnis/pulls?q=is%3Apr) |
 
 > **Zugriff:** Stellt sicher, dass alle Dozierenden auf das Repository, die App und die verlinkten Artefakte zugreifen können.
 
@@ -44,66 +44,313 @@
 
 ## 1. Ausgangslage
 Kurz beschreiben, welches Problem adressiert wird und welches Ergebnis angestrebt ist. Wem nützt die Lösung, wer ist beteiligt oder betroffen?
-- **Problem:** _[Das Problem ist identifiziert, verständlich beschrieben und optional mit Beispielen illustriert]_  
-- **Ziele:** _[stichwortartig oder einige Sätze]_  
-- **Primäre Zielgruppe:** _[kurz beschreiben]_  
-- **Weitere Stakeholder [Optional]:** _[z. B. Verwaltung, Geschäftsleitung]_  
+- **Problem:** Selbständige Künstler:innen legen Preise oft aus dem Bauch fest und führen ihre Werke verstreut, im Notizbuch, in Excel oder nur auf Instagram. Daraus entstehen drei Probleme:
+  - **Uneinheitliche Preise:** Vergleichbare Werke kosten unterschiedlich viel. Beispiel (Persona Kia): An der Ausstellung nennt sie für ein Bild 60 × 80 cm einen anderen Preis als eine Woche später bei einer Anfrage auf Instagram, weil ihre Excel-Liste veraltet ist.
+  - **Vergessene Kosten:** Material, Rahmen und Brennkosten gehen in der Kalkulation unter, vor allem bei vielen kleinen Stücken.
+  - **Fehlender Überblick:** Unklar ist, welche Werke noch verfügbar und welche verkauft sind. Das ist heikel, wenn eine Galerie oder Kundin nachfragt.
+- **Ziele:**
+  - Einen nachvollziehbaren, konsistenten Verkaufspreis in unter einer Minute berechnen.
+  - Alle Werke an einem Ort führen, mit Status (verfügbar, verkauft) und Preis.
+  - Unterwegs am Handy nutzbar, zum Beispiel am Marktstand oder an einer Ausstellung.
+  - Ohne Vorwissen bedienbar: Die Kernabläufe gelingen ohne Hilfe (geprüft in [3.5](#35-validate)).
+- **Primäre Zielgruppe:** Selbständige bildende Künstler:innen (Malerei, Illustration, Keramik), die ihre Werke selbst verkaufen, an Märkten, Ausstellungen oder online. Sie arbeiten meist allein, erledigen vieles am Smartphone und haben weder Zeit noch Lust auf Buchhaltungssoftware. Beschrieben in drei Proto-Personas ([3.1](#31-understand--define)).
+- **Weitere Stakeholder [Optional]:**
+  - **Käufer:innen:** erhalten einen fairen, begründbaren Preis.
+  - **Galerien und Ausstellungsorte:** fragen nach verfügbaren Werken und brauchen verlässliche Angaben.
+  - **Läden mit Kommissionsware:** sind betroffen, wenn Künstler:innen den Überblick über ihre Stücke verlieren.
 
 
 ## 2. Lösungsidee
 Beschreibt die Lösungsidee.
-- **Kernfunktionalität:** _[Workflows kurz nennen und optional illustrieren]_  
-- **Annahmen [Optional]:** _[welche Hypothesen werden geprüft?]_
-- **Abgrenzung [Optional]:** _[Was gehört explizit nicht zum Umfang?]_
+- **Kernfunktionalität:** Eine Webapp verbindet einen **Preisrechner** mit einem **Werkverzeichnis**. Der Preis wird nach einer einfachen, sichtbaren Formel berechnet: **(Breite + Höhe) × Künstlerfaktor + Material**, gerundet auf einen wählbaren Schritt. Beispiel: (60 + 80) × 7.5 + 100 = CHF 1'150. Der Künstlerfaktor (3 = Einstieg bis 15 = etabliert) bildet Erfahrung und Bekanntheit ab.
+
+  | Workflow | Ablauf |
+  |---|---|
+  | **Werk erfassen und Preis festlegen** (Hauptworkflow) | Werke → «+ Neu» → Schritt 1: Foto, Titel, Technik, Masse → Schritt 2: Faktor, Material, Aufschlüsselung und ähnliche eigene Werke → speichern → Werkdetail |
+  | **Werk verkaufen** | Werkdetail → «Als verkauft» → Dialog mit Verkaufsdatum → Übersicht mit Meldung und «Rückgängig» |
+  | **Verfügbare Werke finden** | Werke → Filter «Verfügbar» (bzw. «Verkauft», «Reserviert», «Geplant») |
+  | **Preis schätzen ohne Speichern** | Rechner → Masse, Faktor, Material → Preis, optional als Werk übernehmen |
+  | **Werk bearbeiten oder löschen** | Werkdetail → «Bearbeiten» (Preis wird neu berechnet) bzw. «Werk löschen» mit Bestätigung |
+  | **Standardwerte einstellen** | Einstellungen → Standardfaktor, Währung, Rundung (dazu Darstellung, Sprache, Konto) |
+
+  ```mermaid
+  flowchart LR
+    L[Login / Registrieren] --> W[Werke]
+    W -->|+ Neu| S1[Neues Werk<br/>Schritt 1] --> S2[Preis berechnen<br/>Schritt 2] --> D[Werkdetail]
+    W -->|Karte| D
+    D -->|Bearbeiten| S1
+    D -->|Als verkauft| V{{Dialog<br/>Verkaufsdatum}} --> W
+    W <--> R[Schnellrechner]
+    R -->|Als Werk erfassen| S1
+    W <--> E[Einstellungen]
+  ```
+- **Annahmen [Optional]:** Die folgenden Hypothesen wurden im Usability-Test geprüft ([3.5](#35-validate)):
+  - **H1:** Nutzer:innen finden die Kernabläufe (erfassen, verkaufen, filtern, schätzen) ohne Hilfe. → Fragen F1, F3, F4, F5
+  - **H2:** Formel, Faktor-Slider und Aufschlüsselung machen den Preis nachvollziehbar. → F2
+  - **H3:** Die Kombination aus Rechner und Verzeichnis ist nützlich genug, um sie zu verwenden. → F6
+- **Abgrenzung [Optional]:** Nicht zum Umfang gehören ein Onlineshop mit Bezahlung, eine öffentliche Galerie oder ein Feed, Rechnungen und Buchhaltung, Arbeitszeit als eigene Grösse in der Formel (siehe [3.3](#33-decide)) sowie Serien und Kommissionsware für Keramik (Persona Sara, siehe [3.1](#31-understand--define)).
 
 ## 3. Vorgehen & Artefakte
 Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse je Phase.
 
+| Woche | Phase | Wichtigste Ergebnisse |
+|---|---|---|
+| 8 | Ideenfindung | Thema «Preisrechner und Werkverzeichnis für selbständige Künstler:innen», Problem-Hypothese |
+| 9 | Understand & Define, Sketch, Decide | 3 Proto-Personas, Crazy 8s mit Feedback, gewählte Variante, Happy-Path-Skizze, User Journey Map (SOLL) |
+| 10 | Decide | Klickbares Referenz-Mockup in Figma (8 Screens), Designentscheide, Workflows |
+| 11–13 | Prototype | SvelteKit-App mit MongoDB auf Netlify, danach Erweiterungen über Issues und Pull Requests ([Kap. 4](#4-erweiterungen-optional)) |
+| 14 | Validate | Moderierter Usability-Test mit 2 Personen, Feedback Grid, Issue Map |
+| nach 14 | Iteration | Tests, Befunde behoben, Wünsche aus der Evaluation umgesetzt und erneut getestet |
+
 ### 3.1 Understand & Define
-- **Zielgruppenverständnis:** _[Problemraumanalyse, Recherche, (Proto-)Personas]_
-- **Wesentliche Erkenntnisse:** _[Stichpunkte]_
+- **Zielgruppenverständnis:** Ausgangspunkt war die Hypothese aus [Kapitel 1](#1-ausgangslage). Daraus entstanden drei **Proto-Personas**, die sich darin unterscheiden, was sie brauchen: Überblick und Konsistenz (Kia), Sicherheit beim Preis (Jonas) und saubere Kalkulation vieler kleiner Stücke (Sara). Die Angaben sind Annahmen und wurden als solche gekennzeichnet.
+
+  | | **Kia, die junge Malerin** | **Jonas, der Einsteiger** | **Sara, die Keramikerin** |
+  |---|---|---|---|
+  | **Profil** | 22, Acryl und Öl, verkauft seit zwei Jahren rund 25 Werke pro Jahr, erledigt fast alles am Smartphone | 26, Illustrator, Abschluss an einer Kunstschule, erste eigene Ausstellung geplant | 35, eigenes Keramik-Label, viele kleine Serienstücke (Tassen, Schalen), rechnet gern |
+  | **Umfeld** | Atelier zu Hause, 2–3 Ausstellungen pro Jahr, Anfragen über Instagram | Teilzeitjob, Co-Working-Atelier, verkauft online und an Kunstmärkten | Werkstatt mit Brennofen, Weihnachtsmärkte, Läden in Kommission |
+  | **Ziele** | Konsistente Preise; jederzeit wissen, was verfügbar ist | Fairen Preis finden, den er begründen kann; sich nicht unter Wert verkaufen | Material- und Brennkosten sauber einrechnen; Serien als Gruppe verwalten |
+  | **Aufgaben** | Werke dokumentieren, Ausstellung zusammenstellen, Verkäufe festhalten, Preisanfragen beantworten | Preise für die erste Ausstellung festlegen, Werke für den Onlineshop erfassen | Kosten pro Stück kalkulieren, Bestand vor Märkten prüfen, Kommissionsware verfolgen |
+  | **Frustpunkte** | Werkliste in Excel veraltet; nennt bei Anfragen manchmal einen anderen Preis als an der Ausstellung | Weiss nicht, wie man Preise berechnet; vergleicht sich unsicher mit anderen auf Instagram | Kosten für Ton, Glasur und Strom gehen unter; unklar, welche Stücke in welchem Laden stehen |
+
+  _[Falls du mit Künstler:innen gesprochen hast, hier ergänzen: mit wem (anonym), was du gefragt hast und was herauskam.]_
+- **Wesentliche Erkenntnisse:**
+  - Das Kernbedürfnis aller drei Personas ist ein **nachvollziehbarer** Preis, nicht nur eine Zahl. Daraus folgt: Formel, Faktor und Aufschlüsselung müssen sichtbar sein.
+  - Kia und Jonas brauchen die App **unterwegs und spontan** (Anfrage auf Instagram, Gespräch an der Ausstellung). Daraus folgt: Smartphone zuerst und ein Rechner ohne Speichern.
+  - **Konsistenz** entsteht erst durch den Vergleich mit eigenen früheren Werken. Daraus folgt: ähnliche Werke beim Berechnen anzeigen.
+  - Saras Bedürfnisse (Serien, Kommission) gehen über ein Werkverzeichnis hinaus. Sie wurden als offene Frage festgehalten und **nicht in den Mindestumfang** aufgenommen.
+  - Offen blieb, ob erfahrene Künstler:innen überhaupt einen Rechner brauchen oder nur das Verzeichnis. Dies wurde im Usability-Test mit der Frage F6 aufgenommen.
 
 ### 3.2 Sketch
-- **Variantenüberblick:** _[kurz]_
-- **Skizzen:** _[Mehrere Varianten; Unterschiede kurz dokumentieren.]_
+- **Variantenüberblick:** Für das zentrale Feature «Preis für ein neues Werk berechnen» entstanden mit der Methode **Crazy 8s** acht Varianten. Mitstudierende und zusätzlich eine KI (gekennzeichnet, siehe [Kap. 6](#6-ki-deklaration)) haben mit Punkten bewertet und kommentiert.
+
+  | Variante | Idee | Stärke | Schwäche |
+  |---|---|---|---|
+  | 1 Formular | Alle Angaben auf einer Seite | Schnell und vertraut | Ohne Live-Preis wirkt das Ergebnis wie eine Blackbox |
+  | 2 Wizard | Schritt für Schritt geführt | Gibt Einsteiger:innen (Jonas) Sicherheit | Für viele Werke (Kia) zu langsam |
+  | 3 Faktor-Slider | Künstlerfaktor als Schieberegler | Macht den abstrakten Faktor greifbar | Braucht Orientierung, welcher Wert typisch ist |
+  | 4 Vergleich | Ähnliche eigene Werke mit Preis daneben | Löst das Kernproblem Konsistenz (Kia) | Leer, solange noch keine Werke erfasst sind |
+  | 5 Preisspanne | Von–bis statt einem Preis | Hilft beim Verhandeln | Am Ende braucht es doch einen konkreten Preis |
+  | 6 Kostenaufschlüsselung | Grösse und Material getrennt ausgewiesen | Material wird nicht vergessen (Sara) | Kann überladen wirken |
+  | 7 Werkkarte zuerst | Mit Foto starten, Preis danach | Passt zum Smartphone-Alltag | Gute Fotos entstehen oft erst später |
+  | 8 Preisbegründung | Text für Käufer:innen | Echter Mehrwert im Verkaufsgespräch | Für den Mindestumfang zu viel |
+- **Skizzen:**
+
+  **Crazy 8s** (von Hand, acht Varianten in acht Minuten):
+
+  ![Crazy 8s: acht Varianten für «Preis für ein neues Werk berechnen»](docs/artefakte/crazy-8s.jpg)
+
+  Die Varianten unterscheiden sich vor allem darin, **wann** der Preis entsteht (sofort im Formular, am Ende eines Wizards, nach dem Foto) und **woran** sich die Person orientiert (Slider, eigene frühere Werke, Preisspanne, Kostenpositionen). In den Skizzen reichte der Faktor noch von 1 bis 5, und Variante 6 enthielt die Arbeitszeit als eigene Kostenposition; beides wurde im Mockup geändert (siehe [3.3](#33-decide)).
+
+  **Rückmeldungen der Mitstudierenden** (zwei Personen aus der Kleinklasse):
+  - Formular: schnell und vertraut, alles auf einen Blick
+  - Wizard: für Kia mit vielen Werken zu langsam; Schritte überspringbar machen
+  - Faktor-Slider: macht den abstrakten Faktor greifbar und zeigt sofort die Wirkung
+  - Vergleich: löst das Kernproblem der Konsistenz, wichtig für Kia
+
+  **Ausgearbeitete Skizze des Happy Path** «Neues Werk erfassen und Preis festlegen» in vier Screens: 1 Verzeichnis → 2 Werk erfassen → 3 Preis berechnen → 4 Werkdetail. Sie war die Grundlage für das Mockup:
+
+  ![Skizze Happy Path: Verzeichnis, Werk erfassen, Preis berechnen, Werkdetail](docs/artefakte/skizze-happy-path.jpg)
 
 ### 3.3 Decide
-- **Gewählte Variante & Begründung:** _[Entscheidkriterien nennen]_  
-- **End-to-End-Ablauf:** _[Beschreibung inkl. User Journey Map]_  
-- **Mockup:** Link siehe «Figma / Referenz-Mockup» in der [Projektübersicht](#projektübersicht--zugänge). _[Screenshots mit kurzen Beschreibungen]_
+- **Gewählte Variante & Begründung:** Gewählt wurde eine **Kombination**: Das Formular (1) bildet die Basis, ergänzt durch den Faktor-Slider (3), den Vergleich mit eigenen Werken (4) und die Kostenaufschlüsselung (6).
+
+  | Entscheidkriterium | Gewählte Kombination | Wizard (2) | Werkkarte zuerst (7) |
+  |---|---|---|---|
+  | Deckt die Bedürfnisse aller drei Personas ab | ja: Konsistenz (Kia), Nachvollziehbarkeit (Jonas), Kosten (Sara) | teilweise: vor allem Jonas | teilweise: vor allem Kia |
+  | Tempo bei vielen Werken | schnell | langsam | mittel, Foto oft noch nicht da |
+  | Preis nachvollziehbar | ja, live mit Aufschlüsselung | ja | nein |
+  | Im Zeitrahmen mit SvelteKit umsetzbar | ja | ja | ja |
+
+  Wie das Feedback die Entscheidung beeinflusst hat: «Ich habe mir durch das Feedback vorgenommen, alles möglichst einfach und überschaubar zu gestalten und möglichst für alle Nutzer anwendbar (Anfänger bis Profis).» Aus dem zusätzlichen KI-Feedback (gekennzeichnet, siehe [Kap. 6](#6-ki-deklaration)) übernommen wurden ein **Leerzustand** für neue Konten ohne Werke und eine **Orientierung am Slider** (3 = Einstieg, 15 = etabliert). Die Preisbegründung (8) und die Preisspanne (5) wurden bewusst nicht übernommen. Aus der User Journey Map kam der Entscheid, das Erfassen auf **zwei Schritte** aufzuteilen und nur Titel und Masse als Pflicht zu verlangen, um Abbrüche zu vermeiden. Die Arbeitszeit, die in den Skizzen und der User Journey Map noch vorkam, wurde im Mockup nicht übernommen; die Formel bleibt dadurch einfach und im Test prüfbar. Die Faktor-Skala reicht im Mockup von 3 bis 15 statt von 1 bis 5 wie in der Skizze, passend zur Formel (Breite + Höhe) × Faktor.
+- **End-to-End-Ablauf:** User Journey Map (SOLL) für den Hauptworkflow «Neues Werk erfassen und Preis festlegen», Persona Jonas, Happy Flow:
+
+  | | 1) Start & Aufruf | 2) Werk erfassen | 3) Preis berechnen | 4) Speichern & Präsentieren |
+  |---|---|---|---|---|
+  | **Ziel** | Neues Werk sofort festhalten | Alle wichtigen Angaben schnell erfassen | Fairen, begründbaren Preis finden | Werk mit Preis im Verzeichnis haben |
+  | **Aktionen** | App öffnen → Werkverzeichnis → «+ Neues Werk» | Titel, Technik, Masse eingeben → Foto hochladen | Material ergänzen → Faktor wählen → Preis prüfen → übernehmen | Speichern → Erfolgsmeldung → Werk im Verzeichnis mit Status «verfügbar» |
+  | **Touchpoints** | Startseite, Werkverzeichnis | Erfassungsformular | Preisrechner | Werkdetail, Verzeichnis |
+  | **Emotion** (angestrebt) | Klarer Start | «Geht ja schnell» | Sicherheit | Stolz und Überblick |
+  | **Risiko** | Button übersehen | Zu viele Pflichtfelder → Abbruch | Formel unverständlich → Misstrauen | Unklar, ob gespeichert wurde |
+  | **Massnahme** | Gut sichtbarer Haupt-Button, auch im leeren Verzeichnis | Nur Titel und Masse Pflicht, Rest später | Aufschlüsselung und Vergleich mit eigenen Werken | Klare Erfolgsmeldung, Werk direkt sichtbar |
+
+  Weitere Workflows: Werk bearbeiten, Werk als verkauft markieren, Verzeichnis filtern (verfügbar/verkauft).
+- **Mockup:** Link siehe «Figma / Referenz-Mockup» in der [Projektübersicht](#projektübersicht--zugänge). Klickbarer Prototyp für das iPhone 17 (402 × 874 px) mit 8 Screens; er startet im Leerzustand, wie bei einer neuen Nutzerin.
+
+  _[Export der 8 Figma-Screens einfügen: `docs/mockup/01-werke.png` bis `08-einstellungen.png`]_
+
+  | Screen | Inhalt | Verknüpfungen |
+  |---|---|---|
+  | 01 Werke | Titel mit Anzahl, Filter (Alle, Verfügbar, Verkauft), Raster mit Werkkarten | Karte → 05, Navigation |
+  | 02 Werke (leer) | Leerzustand mit kurzer Erklärung und Button «Erstes Werk erfassen» | Button → 03 |
+  | 03 Werk erfassen | Schritt 1 von 2: Foto (optional), Titel, Technik, Breite, Höhe, Jahr | «Weiter zum Preis» → 04 |
+  | 04 Preis berechnen | Schritt 2 von 2: empfohlener Preis, Künstlerfaktor (Slider), Material, Aufschlüsselung, ähnliche Werke | «Preis übernehmen und speichern» → 05 |
+  | 05 Werkdetail | Bestätigung «Werk gespeichert», Bild, Angaben, Preis, Status | «Als verkauft» → 06, «Bearbeiten» → 03 |
+  | 06 Dialog Verkauf | Abgedunkelter Hintergrund, Dialog mit Verkaufsdatum | «Bestätigen» → 01, «Abbrechen» → 05 |
+  | 07 Schnellrechner | Preisberechnung ohne Speichern | Navigation |
+  | 08 Einstellungen | Standardfaktor, Währung, Rundung, Erklärung der Formel | Navigation |
 
 ### 3.4 Prototype
 
 #### 3.4.1. Entwurf (Design)
 Beschreibt die Gestaltung und Interaktion.
 > **Hinweis:** Hier wird der **Prototyp** beschrieben, nicht das **Mockup**.
-- **Informationsarchitektur:** _[z. B. Seiten/Navigation: Konzept, nicht die technische Umsetzung]_
-- **User Interface Design:** _[wichtige Screens: Screenshots mit kurzen Erläuterungen]_  
-- **Designentscheidungen:** _[zentrale Entscheidungen und Begründungen]_
+- **Informationsarchitektur:** Drei gleichwertige Hauptbereiche sind jederzeit über die Navigation am unteren Rand erreichbar: **Werke**, **Rechner** und **Einstellungen**. Werkdetail, Erfassen und Bearbeiten sind Unterseiten von «Werke» mit einem Zurück-Pfeil. Anmelden und Registrieren liegen vor dem geschützten Bereich.
+
+  ```mermaid
+  flowchart TB
+    subgraph oeffentlich [Öffentlich]
+      Login[Anmelden] --- Reg[Registrieren]
+    end
+    subgraph nav [Navigation unten]
+      W[Werke<br/>Filter: Alle · Verfügbar · Reserviert · Verkauft · Geplant]
+      R[Rechner]
+      E[Einstellungen<br/>Preise · Darstellung · Sprache · Konto]
+    end
+    Login --> W
+    W --> N[Neues Werk<br/>Schritt 1 → Schritt 2] --> D[Werkdetail]
+    W --> D --> B[Bearbeiten<br/>Schritt 1 → Schritt 2]
+    R -.->|Als Werk erfassen / als geplant speichern| N
+  ```
+- **User Interface Design:** Screenshots der fertigen App (hell, Handy). Weitere Ansichten: Dunkelmodus und Englisch in [4.1.3](#413-dunkelmodus) und [4.1.4](#414-sprache-deutsch--englisch), Übersicht aller Bildschirme hell und dunkel im [Testbericht](docs/tests/testbericht.md#6-uiux-tests).
+
+  | Anmelden | Leerzustand | Werke | Neues Werk: Fehler |
+  |---|---|---|---|
+  | ![Anmelden](docs/screenshots/app-01-login.png) | ![Leerzustand](docs/screenshots/app-02-leer.png) | ![Werke](docs/screenshots/app-03-werke.png) | ![Validierung](docs/screenshots/app-04-neu-validierung.png) |
+  | Anmelden mit E-Mail und Passwort; Sprache oben rechts umschaltbar. | Ein neues Konto zeigt eine Erklärung, den Haupt-Button und «Beispieldaten laden». | Raster mit Bild, Masse, Preis und Status; Filter mit Anzahl; «+ Neu» oben rechts. | Schritt 1 prüft sofort: Fehler stehen direkt unter dem Feld, rot umrandet. |
+
+  | Preis berechnen | Werkdetail | Verkauf bestätigen | Nach dem Verkauf |
+  |---|---|---|---|
+  | ![Preis](docs/screenshots/app-05-preis.png) | ![Detail](docs/screenshots/app-06-detail.png) | ![Dialog](docs/screenshots/app-07-dialog-verkauf.png) | ![Rückgängig](docs/screenshots/app-08-rueckgaengig.png) |
+  | Schritt 2: Preis live, Faktor-Slider mit Orientierung, Aufschlüsselung und ähnliche eigene Werke. | Bild, Angaben, Preis, Beschreibung; Aktionen je nach Status. | Dialog mit Verkaufsdatum; ändert den Status erst nach Bestätigen. | Meldung mit «Rückgängig»; Filterzahlen sind sofort aktualisiert. |
+
+  | Schnellrechner | Einstellungen |
+  |---|---|
+  | ![Rechner](docs/screenshots/app-09-rechner.png) | ![Einstellungen](docs/screenshots/app-10-einstellungen.png) |
+  | Preis schätzen ohne Speichern, mit Versand; Übernahme als Werk oder geplantes Werk. | Standardfaktor, Währung, Rundung mit Erklärung der Formel; darunter Darstellung, Sprache und Konto. |
+- **Designentscheidungen:**
+  - **Smartphone zuerst, aber responsiv:** Die Personas fragen sich den Preis spontan unterwegs. Die App ist für 402 px Breite gestaltet und funktioniert auch am Laptop (geprüft in Handy- und Desktop-Grösse, [Testbericht](docs/tests/testbericht.md)).
+  - **Navigation unten statt Hamburger-Menü:** Mit dem Daumen erreichbar, zeigt jederzeit den aktuellen Bereich; der oft gebrauchte Rechner ist nicht versteckt.
+  - **Erfassen in zwei Schritten, wenig Pflichtfelder:** Abgeleitet aus dem Risiko «Abbruch» der User Journey Map. Schritt 1 wird schon im Browser geprüft, bevor Schritt 2 erscheint; der Server prüft alles noch einmal.
+  - **Preis nachvollziehbar statt Blackbox:** Live-Berechnung, Slider mit Stufen (Einstieg, Fortgeschritten, Etabliert), Aufschlüsselung und ähnliche eigene Werke. Der Preis wird zusätzlich auf dem Server berechnet, damit er nicht manipuliert werden kann.
+  - **Rückmeldung und Bestätigung:** Erfolgsmeldungen nach jeder Aktion, Bestätigungsdialoge für Verkauf und Löschen; nach dem Verkauf ein «Rückgängig» direkt in der Meldung (aus der Evaluation, [3.5](#35-validate)).
+  - **Ruhige Gestaltung:** Weisser Hintergrund, eine Akzentfarbe (Blau `#1F5FAD`) für Hauptaktionen, Status farbig markiert; die Kunstwerke stehen im Vordergrund. Schrift Inter, Rand 20 px, Felder 48 px, Buttons 52 px, Tippflächen mindestens 44 px.
+  - **Abweichungen vom Mockup:** Foto-Upload, Login, Dunkelmodus und Sprache kamen als Erweiterungen dazu ([Kap. 4](#4-erweiterungen-optional)). Nach der Evaluation kamen die Status «reserviert» und «geplant», Beschreibung, Versand, Beispielbilder und «Rückgängig» dazu ([4.1.5](#415-wünsche-aus-dem-usability-test)). Die Filter-Chips umbrechen auf zwei Zeilen, wenn alle fünf Status vorkommen.
 
 #### 3.4.2. Umsetzung (Technik)
 Fasst die technische Realisierung zusammen.
-- **Technologie-Stack:** SvelteKit 3 (verbindliche Vorgabe). _[Verwendete Bibliotheken ergänzen, falls genutzt.]_
-- **Tooling:** _[IDE/Erweiterungen, lokale/Cloud-Tools; den Einsatz von KI beschreibt ihr im Kapitel **KI-Deklaration**]_  
-- **Vorgehen bei der Implementierung:** _[Wie wurde die Umsetzung schrittweise erarbeitet? Wie wurden Funktionen entwickelt, geprüft und überarbeitet? Bei KI-Unterstützung: Zusammenspiel zwischen eigener Arbeit und KI kurz beschreiben und für Details auf Kap. 6 verweisen.]_
-- **Struktur & Komponenten:** _[Seiten, Routen, State/Stores, wichtige Komponenten]_
-- **Daten & Schnittstellen:** _[Wie werden Daten gespeichert, verwaltet, abgerufen?]_
-- **Deployment:** Link siehe «Aktuelle App» in der [Projektübersicht](#projektübersicht--zugänge).
-- **Besondere Entscheidungen:** _[z. B. Trade-offs, Vereinfachungen]_  
+- **Technologie-Stack:** SvelteKit 3 (verbindliche Vorgabe) mit Svelte 5 (Runes) und JavaScript mit JSDoc-Typen. Weitere Bibliotheken: offizieller MongoDB-Treiber `mongodb` (Datenbank MongoDB Atlas), `@sveltejs/adapter-netlify` (Deployment), `@fontsource-variable/inter` (Schrift). Nur für Entwicklung und Tests: Vitest, Playwright, axe-core, svelte-check, Prettier.
+- **Tooling:** Visual Studio Code, Git und GitHub (Issues, Pull Requests, GitHub Actions), MongoDB Atlas und MongoDB Compass (Daten ansehen), Netlify (Hosting, Deploy Previews), Figma (Mockup). Den Einsatz von KI beschreibt [Kapitel 6](#6-ki-deklaration).
+- **Vorgehen bei der Implementierung:** Die Umsetzung erfolgte in kleinen, überprüfbaren Schritten:
+  1. **Grundversion (Übung 11):** Datenmodell und Preisformel als reine, getestete Funktionen, danach die Seiten nach dem Mockup; ein Agent setzte die Schritte um, ich prüfte jeden Zwischenstand im Browser und gab Rückmeldungen.
+  2. **Deployment früh:** MongoDB Atlas und Netlify früh eingerichtet, damit immer eine online erreichbare Version existierte.
+  3. **Erweiterungen über Issues:** Jede Erweiterung bekam ein Issue mit Akzeptanzkriterien, einen eigenen Branch und einen Pull Request, der erst nach grüner CI übernommen wurde ([4.2.1](#421-issue-management-pull-requests-und-ci)).
+  4. **Evaluation und Iteration:** Am Testtag fiel ein Datenbankfehler auf (500-Fehler), der mit robuster Fehlerbehandlung behoben wurde (PR #14). Nach dem Usability-Test folgten Tests auf allen Ebenen, das Beheben der Befunde und die Wünsche der Testpersonen (PR #16, #18, #20).
+
+  Die Aufgabenteilung zwischen mir und der KI beschreibt [Kapitel 6](#6-ki-deklaration).
+- **Struktur & Komponenten:**
+
+  | Route | Zweck |
+  |---|---|
+  | `/` | Werkübersicht mit Filtern, Leerzustand, Beispieldaten |
+  | `/werke/neu`, `/werke/[id]/bearbeiten` | Erfassen bzw. Bearbeiten in zwei Schritten (gemeinsame Komponente `WerkFormular`) |
+  | `/werke/[id]` | Werkdetail mit Status-Aktionen (verkaufen, reservieren, fertig, rückgängig, löschen) |
+  | `/rechner` | Schnellrechner ohne Speichern |
+  | `/einstellungen` | Preis-Standardwerte, Darstellung, Sprache, Konto |
+  | `/login`, `/registrieren`, `/abmelden`, `/sprache` | Konto und Sprache |
+  | `/bilder/[id]` | Liefert Fotos aus, nur an die Besitzerin |
+
+  - **Daten laden und ändern:** `+page.server.js` mit `load` und Form Actions; Formulare funktionieren mit `use:enhance` ohne Neuladen und auch ohne JavaScript.
+  - **State:** Lokal in den Komponenten mit `$state` und `$derived` (z. B. Live-Preis). Keine globalen Stores; Sprache und Benutzer kommen aus den Layout-Daten.
+  - **Logik getrennt von der Oberfläche:** Preis ([`src/lib/preis.js`](src/lib/preis.js)), Validierung ([`src/lib/validierung.js`](src/lib/validierung.js)) und Übersetzungen ([`src/lib/i18n/`](src/lib/i18n)) sind reine Funktionen und werden im Browser und auf dem Server gleich verwendet.
+  - **Wichtige Komponenten** ([`src/lib/components/`](src/lib/components)): `WerkFormular`, `FaktorSlider`, `Aufschluesselung`, `PreisKarte`, `WerkKarte`, `WerkBild`, `StatusBadge`, `Dialog`, `FotoAuswahl`, `Feld`, `Meldung`, `BottomNav`, `Kopf`.
+  - **Server-Hook** ([`src/hooks.server.js`](src/hooks.server.js)): Sitzung prüfen, geschützte Seiten nur angemeldet, Sprache und Darstellung setzen, Sicherheits-Header.
+- **Daten & Schnittstellen:** Die Daten liegen in **MongoDB Atlas** (Datenbank `werkverzeichnis`). Zugriff nur über die Module in [`src/lib/server/`](src/lib/server); jede Abfrage filtert nach der angemeldeten Person (`userId`).
+
+  | Collection | Inhalt | Wichtige Felder |
+  |---|---|---|
+  | `werke` | Werke | `userId`, `titel`, `technik`, `breite`, `hoehe`, `jahr`, `faktor`, `material`, `versand`, `beschreibung`, `preis`, `status`, `verkauftAm`, `bildId`, `erstelltAm` |
+  | `einstellungen` | Standardwerte pro Person | `_id` = `userId`, `standardfaktor`, `waehrung`, `rundung` |
+  | `benutzer` | Konten | `name`, `email` (eindeutig), `passwortHash` (scrypt) |
+  | `sessions` | Anmeldungen | `_id` = Hash des Tokens, `userId`, `ablauf` (läuft automatisch ab) |
+  | `bilder` | Fotos (im Browser verkleinert) | `userId`, `typ`, `daten` |
+  | `fehlversuche` | Login-Bremse | Zähler pro E-Mail und IP, `ablauf` |
+
+  Es gibt keine externen APIs. Seiten laden Daten über `load`, Änderungen laufen über Form Actions, Fotos über den Endpunkt `/bilder/[id]`. Im Dev-Modus ohne Datenbank verwendet die App einen In-Memory-Speicher ([`src/lib/server/db.js`](src/lib/server/db.js)).
+- **Deployment:** Link siehe «Aktuelle App» in der [Projektübersicht](#projektübersicht--zugänge). Netlify baut jeden Merge in `main` automatisch und erstellt pro Pull Request eine Deploy Preview. Der Connection String `MONGODB_URI` liegt nur in den Netlify-Umgebungsvariablen, nicht im Repository.
+- **Besondere Entscheidungen:**
+  - **Preis auf dem Server berechnen:** Der Browser zeigt den Preis live, gespeichert wird aber die Berechnung des Servers. So lässt sich kein falscher Preis einschleusen.
+  - **Fotos in MongoDB statt bei einem Bilddienst:** Keine weitere Plattform und keine weiteren Zugangsdaten. Trade-off: Fotos werden im Browser auf höchstens 1600 px verkleinert, damit sie klein bleiben.
+  - **Eigenes Login statt Fremddienst:** Passwort-Hashing mit scrypt, Sitzungen in der Datenbank. Mehr Eigenverantwortung, dafür keine Abhängigkeit; abgesichert durch Penetrationstests ([Testbericht](docs/tests/testbericht.md#7-penetrationstest)).
+  - **Eigene Übersetzung statt Bibliothek:** Zwei Wörterbücher und eine kleine Funktion `t()` reichen für zwei Sprachen und sind vollständig getestet.
+  - **Vereinfachungen:** Keine Arbeitszeit in der Formel, keine Serien, keine E-Mail-Bestätigung bei der Registrierung, kein Passwort-Reset.
 
 ### 3.5 Validate
 
 > **Hinweis:** Die Evaluation muss nachvollziehbar dokumentiert sein. Belegt die beschriebenen Beobachtungen und Resultate durch geeignete Nachweise und verlinkt diese im Feld «Nachweise». Die Materialien können im Repository abgelegt oder im Anhang aufgeführt werden. Personenbezogene Angaben sind zu anonymisieren.
 
-- **Getestete Version:** Separat deployt; Link und Commit/Tag siehe «Getestete Version» in der [Projektübersicht](#projektübersicht--zugänge).
-- **Ziele der Prüfung:** _[welche Fragen sollen beantwortet werden?]_  
-- **Vorgehen:** _[moderiert/unmoderiert; remote/on-site]_  
-- **Stichprobe:** _[Mit wem wurde getestet? Profil; Anzahl]_  
-- **Aufgaben/Szenarien:** _[Ausformulierte Testaufgaben]_  
-- **Kennzahlen & Beobachtungen:** _[z. B. Erfolgsquote, Zeitbedarf, qualitative Findings]_  
-- **Nachweise:** _[Verweise auf anonymisierte Testprotokolle, Beobachtungsnotizen, Auswertungstabellen oder andere geeignete Belege für die beschriebenen Beobachtungen und Resultate]_
-- **Zusammenfassung der Resultate:** _[Wichtigste Erkenntnisse; 2-4 Sätze]_  
-- **Abgeleitete Verbesserungen:** _[Anforderungen, die als nächstes umgesetzt werden sollten, priorisiert, kurz begründet. Umgesetzte Verbesserungen hier kurz beschreiben. Gehen sie über den Mindestumfang hinaus, zusätzlich nach dem Schema in Kap. 4 dokumentieren.]_
+- **Getestete Version:** Separat deployt; Link und Commit/Tag siehe «Getestete Version» in der [Projektübersicht](#projektübersicht--zugänge). Getestet wurde der Stand von Commit [`99c0ec0`](https://github.com/Atheed03/PT_werkverzeichnis/commit/99c0ec0) (Merge #14) mit Login, Foto, Dunkelmodus und Sprache, aber noch ohne die Änderungen aus dieser Evaluation.
+- **Ziele der Prüfung:** Geprüft wurden die Annahmen H1–H3 aus [Kapitel 2](#2-lösungsidee):
+
+  | Nr. | Fragestellung | Aufgabe | Erfolgreich, wenn … |
+  |---|---|---|---|
+  | F1 | Finden Nutzer:innen ohne Hilfe den Weg, ein neues Bild festzuhalten und einen Preis zu bestimmen? | A1 | «Abendrot» gespeichert, Preis CHF 980 |
+  | F2 | Verstehen sie, wie der Preis zustande kommt und was der Künstlerfaktor bewirkt? | A1 + Nachfrage | Faktor und Aufschlüsselung sinngemäss richtig erklärt |
+  | F3 | Wird der Verkauf eines Bildes gefunden? | A2 | «Stille Stunde» hat den Status «Verkauft» |
+  | F4 | Wird der Schnellrechner gefunden, ohne ein Bild anzulegen? | A3 | CHF 650 genannt, kein Bild gespeichert |
+  | F5 | Finden sie heraus, welche Bilder noch verfügbar sind? | A4 | Morgenlicht, Fragment III und Abendrot genannt |
+  | F6 | Ist die App nützlich (Proof of Value)? | Abschlussinterview | Testperson würde den Preis verwenden oder die App nutzen |
+  | Z | Wird die Darstellung gefunden? | Zusatz | Darstellung steht auf «Dunkel» |
+- **Vorgehen:** Moderierter Test vor Ort in der Kleinklasse am 16.12.2026, Methode «lautes Denken». Pro Person 10 Minuten: Einführung, vier Aufgaben und eine Zusatzaufgabe, Abschlussinterview. Jede Testperson hatte ein eigenes Testkonto mit denselben vier Beispielwerken, damit die Ergebnisse vergleichbar sind. Die Testleitung half erst nach 30 Sekunden Stillstand. Direkt danach wurden die Beobachtungen in einem Feedback Grid festgehalten, in einer Issue Map den Arbeitsschritten zugeordnet und nach dem Schweregrad von Nielsen (0–4) bewertet.
+- **Stichprobe:** 2 Testpersonen (TP1, TP2), Mitstudierende aus der Kleinklasse, beide ohne künstlerische Tätigkeit und ohne Erfahrung mit ähnlichen Tools. TP1 testete am Laptop, TP2 _[Gerät ergänzen]_. Die Stichprobe entspricht damit nicht der Zielgruppe; Aussagen zur Nützlichkeit für Künstler:innen sind nur eingeschränkt möglich.
+- **Aufgaben/Szenarien:** Ausgangslage: «Sie sind Malerin oder Maler und verkaufen Ihre Bilder an Märkten, in kleinen Ausstellungen und über Instagram. Seit kurzem verwenden Sie diese App für Ihre Bilder. Ihr Konto ist bereits eingerichtet, und vier ältere Bilder sind schon drin.» Die Aufgaben nennen bewusst keine Begriffe aus der App.
+  - **A1:** Sie haben heute ein neues Bild fertig gemalt: «Abendrot», Acryl, 50 cm breit und 70 cm hoch, entstanden 2026. Für den Rahmen haben Sie 80 Franken bezahlt. Sie möchten das Bild in der App festhalten und dabei einen passenden Verkaufspreis bestimmen.
+  - **A2:** An Ihrem Marktstand hat heute jemand das Bild «Stille Stunde» gekauft. Sie möchten das in der App festhalten.
+  - **A3:** Eine Kundin fragt Sie auf Instagram, was ein Bild im Format 40 × 40 cm mit Rahmen etwa kosten würde. Den Rahmen würden Sie für 50 Franken kaufen. Das Bild gibt es noch nicht. Sie möchten der Kundin einen Preis nennen. Welchen Preis nennen Sie?
+  - **A4:** Eine Galerie möchte wissen, welche Ihrer Bilder Sie im Moment noch abgeben könnten. Finden Sie heraus, welche das sind.
+  - **Zusatz:** Sie arbeiten oft abends im Atelier, und der helle Bildschirm blendet. Sie möchten die App für dunkle Umgebungen angenehmer einstellen.
+- **Kennzahlen & Beobachtungen:**
+
+  | Aufgabe | TP1 | TP2 | Erfolgsquote |
+  |---|---|---|---|
+  | A1 Neues Bild mit Preis | selbständig | selbständig | 2/2 |
+  | A2 Verkauf festhalten | selbständig | selbständig | 2/2 |
+  | A3 Preis für Kundin | selbständig | selbständig | 2/2 |
+  | A4 Verfügbare Bilder | selbständig | selbständig | 2/2 |
+  | Z Dunkelmodus | selbständig | selbständig | 2/2 |
+  | **Total** | | | **10/10 (100 %)** |
+
+  _[Zeiten und SEQ-Werte (1–7) pro Aufgabe ergänzen, falls notiert; sonst diesen Hinweis löschen: Zeit und SEQ wurden nicht erfasst.]_
+
+  Qualitative Befunde:
+  - **Positiv:** Beide fanden die Abläufe verständlich und die App übersichtlich (TP2), «handlich» und «inhaltlich einfach» (TP1). Filter und Dunkelmodus wurden «klar und schnell» gefunden; Hell/Dunkel «super», Deutsch/Englisch «top» (TP1).
+  - **Hindernis 1 (TP1):** Die Beispielwerke hatten nur Platzhalter statt Bilder. Als Nicht-Künstler war TP1 am Anfang verwirrt; ein neues Konto ist zudem leer.
+  - **Hindernis 2 (TP2):** TP2 wollte einen Verkauf rückgängig machen und meinte, das gehe nicht. Die Funktion «Wieder verfügbar» gab es, sie lag aber auf der Detailseite, während die App nach dem Verkauf zur Übersicht springt.
+  - **Wünsche:** Beschreibung bzw. Geschichte zum Werk, Status «reserviert», geplante Werke und Aufträge speichern (TP2); US-Dollar und Versandkosten (TP1); langfristig ein Feed mit Werken anderer Künstler:innen (TP2).
+  - **F2 und F6:** _[Antworten auf die Nachfragen «Wie ist der Preis zustande gekommen?» und «Würdest du den Preis so verwenden?» ergänzen]_
+- **Nachweise:**
+  - [Testplan und anonymisiertes Protokoll](docs/usability/protokoll.md): Aufgaben, Erfolgskriterien, Protokoll pro Testperson, Feedback Grid
+  - Issue Map ([PNG](docs/usability/issue-map.png), [SVG](docs/usability/issue-map.svg)):
+
+    ![Issue Map](docs/usability/issue-map.png)
+  - Abgeleitete Issues und ihre Umsetzung: [#17](https://github.com/Atheed03/PT_werkverzeichnis/issues/17), [#19](https://github.com/Atheed03/PT_werkverzeichnis/issues/19), Pull Requests [#18](https://github.com/Atheed03/PT_werkverzeichnis/pull/18) und [#20](https://github.com/Atheed03/PT_werkverzeichnis/pull/20)
+- **Zusammenfassung der Resultate:** Beide Testpersonen lösten alle Aufgaben selbständig (10 von 10). Die Kernabläufe Erfassen, Verkaufen, Schätzen und Filtern sind damit ohne Hilfe bedienbar (H1 bestätigt). Echte Hindernisse gab es zwei: leere bzw. bildlose Beispielwerke beim Einstieg und ein schwer auffindbares «Rückgängig» nach dem Verkauf. Die übrigen Rückmeldungen sind Wünsche, die zeigen, wie Künstler:innen tatsächlich arbeiten: Werke werden reserviert, bestellt, beschrieben und verschickt.
+- **Abgeleitete Verbesserungen:** Bewertet nach Schweregrad (Nielsen: 0 kein Problem, 1 kosmetisch, 2 klein, 3 gross, 4 Katastrophe; Wünsche ohne Schweregrad) und priorisiert nach Nutzen für die Zielgruppe und Aufwand.
+
+  | Nr. | Issue | TP | Schweregrad | Priorität | Begründung | Umsetzung |
+  |---|---|---|---|---|---|---|
+  | I1 | Verkauf scheinbar nicht rückgängig zu machen | TP2 | 3 | hoch | Fehler beim Verkauf sind häufig (falsches Werk angetippt) und sollen sofort korrigierbar sein. | ✓ «Rückgängig» in der Meldung, [4.1.5](#415-wünsche-aus-dem-usability-test) |
+  | I2 | Platzhalter statt Bilder, neues Konto leer | TP1 | 2 | hoch | Erster Eindruck; wer die App ausprobiert, versteht ohne Bilder den Zweck nicht. | ✓ Beispielwerke mit eigenen Bildern |
+  | I3 | Nur zwei Status, «reserviert» fehlt | TP2 | Wunsch | mittel | Reservationen sind im Kunstverkauf üblich (Galerie, Kundin überlegt). | ✓ Status «reserviert» |
+  | I4 | Geplante Werke und Aufträge nicht speicherbar | TP2 | Wunsch | mittel | Aufträge entstehen oft aus einer Preisanfrage im Rechner. | ✓ Status «geplant», aus dem Rechner speicherbar |
+  | I5 | Keine Beschreibung zum Werk | TP2 | Wunsch | mittel | Die Geschichte hilft im Verkaufsgespräch und bei Ausstellungen. | ✓ Feld «Beschreibung» |
+  | I6 | Nur CHF und EUR | TP1 | Wunsch | niedrig | Für internationale Kundschaft; geringer Aufwand. | ✓ USD |
+  | I7 | Versandkosten fehlen | TP1 | Wunsch | niedrig | Online-Verkäufe werden verschickt. | ✓ Feld «Versand», Preis mit Versand |
+  | I8 | Feed mit Werken anderer | TP2 | Wunsch | niedrig | Macht aus dem privaten Verzeichnis eine öffentliche Plattform (Datenschutz, Moderation). | ✗ bewusst nicht, siehe 4.1.5 |
+
+  _[Schweregrad und Priorität prüfen und bei Bedarf anpassen; danach diesen Hinweis löschen.]_
+
+  Alle umgesetzten Verbesserungen sind automatisch getestet (E2E-Abläufe A2b und TP1/TP2 im [Testbericht](docs/tests/testbericht.md#4-end-to-end-tests)) und in [4.1.5](#415-wünsche-aus-dem-usability-test) nach dem Schema von Kapitel 4 dokumentiert. **Als Nächstes** wären sinnvoll: (1) ein zweiter Test mit echten Künstler:innen, um F2 und F6 mit der Zielgruppe zu prüfen; (2) eine Werkliste der verfügbaren Werke als PDF für Galerien (Szenario A4); (3) Serien und Kommissionsware für Keramik (Persona Sara).
 
 ## 4. Erweiterungen [Optional]
 Dokumentiert hier Erweiterungen über den Mindestumfang hinaus. Ordnet jede Erweiterung einem der beiden Unterkapitel zu und beschreibt sie einzeln.
@@ -217,8 +464,8 @@ Hierzu gehören beispielsweise zusätzliche Methoden, Planungs- und Analyseartef
 - **Beschreibung & Nutzen:** Jede Erweiterung wurde als GitHub-Issue mit Aufgaben und Akzeptanzkriterien geplant, in einem eigenen Branch umgesetzt und über einen Pull Request in `main` übernommen. Eine GitHub Action prüft jeden Push und Pull Request automatisch. Fehler fallen so vor dem Deploy auf, und jede Änderung ist nachvollziehbar.
 - **Abgrenzung zum Mindestumfang:** Gefordert ist ein GitHub-Repository. Issues, Meilenstein, Labels, Pull Requests mit Vorlage und automatische Prüfung gehen darüber hinaus.
 - **Umsetzung:**
-  - Issues [#1–#7](https://github.com/Atheed03/PT_werkverzeichnis/issues?q=is%3Aissue) mit Labels (`feature`, `organisation`, `evaluation`, `dokumentation`) und Meilenstein «Finale Abgabe».
-  - Branches `feature/…`, `chore/…`; Pull Requests [#8–#12](https://github.com/Atheed03/PT_werkverzeichnis/pulls?q=is%3Apr) mit `Closes #…`.
+  - Issues [#1–#7, #15, #17, #19](https://github.com/Atheed03/PT_werkverzeichnis/issues?q=is%3Aissue) mit Labels (`feature`, `bug`, `organisation`, `evaluation`, `accessibility`, `dokumentation`) und Meilenstein «Finale Abgabe».
+  - Branches `feature/…`, `fix/…`, `chore/…`, `docs/…`; Pull Requests [#8–#14, #16, #18, #20](https://github.com/Atheed03/PT_werkverzeichnis/pulls?q=is%3Apr) mit `Closes #…`.
   - [`.github/workflows/ci.yml`](.github/workflows/ci.yml): `npm run check`, Unit-Tests mit Abdeckung, `npm run build` und alle Browser-Tests (siehe [4.2.3](#423-teststrategie-mit-sieben-testarten)).
   - [`.github/pull_request_template.md`](.github/pull_request_template.md): Prüf-Checkliste und Abschnitt zum KI-Einsatz.
   - Netlify erstellt pro Pull Request eine Deploy Preview, Merge in `main` deployt automatisch.
@@ -263,26 +510,74 @@ Die folgende Deklaration ist verpflichtend und beschreibt den Einsatz von KI im 
 
 > **Hinweis:** Dokumentiert den KI-Einsatz im gesamten Projekt, einschliesslich der Implementierung und eines allfälligen Einsatzes von KI-Agenten (Agentic Coding). Beschreibt die tatsächlich praktizierte Arbeitsweise. Falls keine KI eingesetzt wurde, gebt dies ausdrücklich an; die Unterkapitel 6.1–6.3 können dann entfallen.
 
+**KI wurde im gesamten Projekt in grossem Umfang eingesetzt**, vor allem als Agent für die Implementierung (Agentic Coding). Das laufende Protokoll mit Datum, Auftrag, Ergebnis und Prüfung je Arbeitsschritt steht in [`docs/ki-einsatz.md`](docs/ki-einsatz.md).
+
 ### 6.1 KI-Tools
-- **Eingesetzte Tools**: _[z. B. Copilot, ChatGPT, Claude, lokale Modelle; Version/Variante wenn bekannt]_
-- **Zweck & Umfang**: _[wie, wofür und in welchem Ausmass wurde KI eingesetzt (z. B. Textentwürfe, Codevorschläge, Tests, Refactoring); welche Teile stammen (ganz/teilweise) aus KI-Unterstützung?]_
-- **Eigene Leistung (Abgrenzung):** _[was ist eigenständig erarbeitet/überarbeitet worden?]_
+- **Eingesetzte Tools**:
+  - **Claude** (Anthropic) in claude.ai, Modell Claude Opus 5.5, in einem eigenen Projekt «Prototyping». Eingesetzt als **Chat** (Woche 8–10) und als **Agent** mit Shell, Dateizugriff, Git/GitHub und Browser-Tests (ab Woche 11).
+  - **GitHub Copilot** in VS Code: über [`.github/copilot-instructions.md`](.github/copilot-instructions.md), Prompt-Dateien und MCP-Server vorbereitet ([4.2.2](#422-ki-agenten-workflow-im-repository-agentsmd-prompt-dateien-mcp)). _[Angeben, ob und wofür Copilot tatsächlich genutzt wurde, sonst «vorbereitet, nicht genutzt».]_
+  - Figma wurde ohne KI-Funktionen verwendet.
+- **Zweck & Umfang**:
+
+  | Bereich | KI-Anteil | Was die KI gemacht hat |
+  |---|---|---|
+  | Personas, User Journey Map (Woche 9) | gross | Entwürfe nach meinen Vorgaben; als Entwurf gekennzeichnet und von mir geprüft |
+  | Crazy 8s (Woche 9) | klein | Zusätzliches Feedback zu meinen Skizzen, als KI-Feedback gekennzeichnet; die Skizzen selbst sind von Hand |
+  | Mockup (Woche 10) | mittel | Schritt-für-Schritt-Anleitungen für Figma, Texte der Designentscheide; die Screens habe ich selbst in Figma gebaut |
+  | Code der App | sehr gross | Der Agent hat praktisch den gesamten Code geschrieben: Seiten, Komponenten, Datenzugriff, Login, Fotos, Sprache, Darstellung |
+  | Tests | sehr gross | Alle automatisierten Tests, Testbericht und Bewertung |
+  | Usability-Test | mittel | Testplan, Aufgaben und Protokollvorlage; Übertrag meiner Notizen in Feedback Grid und Issue Map |
+  | Projektorganisation | gross | Issues, Branches, Pull Requests, CI-Konfiguration, AGENTS.md |
+  | Dokumentation | gross | Entwürfe dieser README und des KI-Protokolls aus meinen Unterlagen |
+  | Beispielbilder | vollständig | Mit Python-Skripten erzeugt ([`scripts/beispielbilder/`](scripts/beispielbilder)), keine fremden Bilder |
+- **Eigene Leistung (Abgrenzung):**
+  - Thema, Problem und Zielgruppe gewählt; alle inhaltlichen Entscheide getroffen: gewählte Variante, Umfang, welche Erweiterungen und welche Wünsche aus der Evaluation umgesetzt werden.
+  - Crazy 8s und Handskizze gezeichnet, Feedback der Mitstudierenden eingeholt, Mockup in Figma gebaut.
+  - Konten und Dienste eingerichtet und verwaltet (GitHub, MongoDB Atlas, Netlify, Umgebungsvariablen); Geheimnisse wie das Datenbank-Passwort habe ich nie an die KI gegeben.
+  - Usability-Test selbst durchgeführt, Beobachtungen notiert und ausgewertet.
+  - Jeden Zwischenstand im Browser und auf dem Handy getestet, Fehler gemeldet (z. B. den Ausfall am Testtag) und Korrekturen verlangt; Texte der Dokumentation geprüft und angepasst.
 
 ### 6.2 Vorgehen mit KI
-- **Arbeitsablauf & Aufgabenverteilung:** _[Wie wurde mit KI gearbeitet? Welche Aufgaben wurden selbst übernommen, welche an KI übertragen? Bei Agentic Coding: Welche Handlungsspielräume hatten die Agenten und wann wurde eingegriffen?]_
-- **Prompt-Vorgehen & Kontext:** _[Wie wurden Aufgaben formuliert und relevante Informationen bereitgestellt? Grundlegende Vorgehensweise beschreiben; konkrete Prompts höchstens als Beispiele aufführen.]_
-- **Konfiguration & Werkzeuge:** _[Falls verwendet: projektspezifische Agenten-Anweisungen, Konfigurationen, Kontextdateien und Tool-Anbindungen beschreiben und im Repository referenzieren. Andernfalls: «Keine».]_
-- **Prüfung & Überarbeitung:** _[Wie wurden KI-Ergebnisse auf Korrektheit, Qualität und Urheberrecht/Quellen geprüft? Wie wurden Fehler erkannt und Ergebnisse überarbeitet?]_
+- **Arbeitsablauf & Aufgabenverteilung:** Ich habe Ziele, Unterlagen und Entscheide vorgegeben, der Agent hat umgesetzt, und ich habe das Ergebnis geprüft und freigegeben. Typischer Ablauf pro Erweiterung: Ich wähle die Erweiterung → der Agent legt ein Issue mit Akzeptanzkriterien an, arbeitet in einem eigenen Branch, testet und öffnet einen Pull Request → die CI prüft automatisch → ich teste die App und gebe den Stand frei → Merge in `main`. **Handlungsspielraum des Agents:** Code schreiben und ausführen, Tests laufen lassen, Branches pushen, Issues und Pull Requests anlegen; bis PR #14 auch den Merge nach grüner CI, ab PR #16 führe ich die Merges selbst durch. **Bei mir:** Zugangsdaten und Passwörter, Einstellungen in Atlas und Netlify, Auswahl der Funktionen und des Umfangs. Eingegriffen habe ich bei Entscheiden über den Umfang (z. B. welche Wünsche aus dem Usability-Test umgesetzt werden, Instagram-Feed bewusst nicht), bei Fehlern im Betrieb und wenn Texte nicht passten (z. B. Gestaltung des Mockup-Dokuments).
+- **Prompt-Vorgehen & Kontext:** Aufträge kurz und mit Ziel formuliert, die Unterlagen der Übungen (PDF) und eigene Dokumente direkt mitgegeben. Der Agent arbeitete in einem Claude-Projekt, das Unterlagen und frühere Entscheide über die Wochen behielt. Beispiele:
+  - «Was können wir alles einbauen für die beste Note?» → Vorschläge, danach Auswahl durch mich (Login + Foto, Dunkelmodus, Sprache, Projektorganisation).
+  - «Mach verschiedene Tests wie Blackbox, Whitebox, Unit, End-to-End, Smoke, UI/UX und Penetrationstest und gib mir eine Review mit Score» → Testbericht mit Befunden.
+  - Rückmeldungen nach Tests, z. B. die Notizen beider Testpersonen, die der Agent ins Protokoll übertrug.
+- **Konfiguration & Werkzeuge:**
+  - [`AGENTS.md`](AGENTS.md): Projektregeln für jeden Agenten (Stack, Struktur, Preisformel, Status-Ablauf, Konventionen wie `userId`-Filter und Texte nur über `t()`, Arbeitsablauf Issue → Branch → PR → CI, «keine Geheimnisse im Repo», «keine neuen Abhängigkeiten ohne Rückfrage»).
+  - [`.github/copilot-instructions.md`](.github/copilot-instructions.md), Prompt-Dateien in [`.github/prompts/`](.github/prompts) und MCP-Server in [`.vscode/mcp.json`](.vscode/mcp.json) (Svelte-Dokumentation, MongoDB nur lesend), siehe [4.2.2](#422-ki-agenten-workflow-im-repository-agentsmd-prompt-dateien-mcp).
+  - [`.github/pull_request_template.md`](.github/pull_request_template.md) mit Abschnitt zum KI-Einsatz; Commits mit KI-Beteiligung tragen `Co-Authored-By: Claude`.
+- **Prüfung & Überarbeitung:**
+  - **Automatisch:** Typprüfung, 355 Tests und Build bei jedem Pull Request ([4.2.3](#423-teststrategie-mit-sieben-testarten)); Server-Tests zusätzlich gegen eine echte MongoDB.
+  - **Von Hand:** Jeder Stand im Browser und auf dem Handy, Screenshots hell und dunkel angesehen, Texte gelesen.
+  - **Fehler erkannt und behoben**, Beispiele: Am Testtag zeigte die App nur «500 Internal Error». Ursache war ein veraltetes Datenbank-Passwort in Netlify; die App wurde danach robuster gemacht (PR #14). Ein CSRF-Verdacht des Agents erwies sich als Eigenheit des Dev-Servers und wurde gegen den Produktions-Build nachgeprüft. Weitere Beispiele im [KI-Protokoll](docs/ki-einsatz.md) unter «Was nicht funktioniert hat».
+  - **Urheberrecht und Quellen:** Keine fremden Bilder oder Texte; Icons und Beispielbilder sind eigens erstellt; alle Bibliotheken mit Lizenz in [Kapitel 7](#7-anhang-optional) aufgeführt.
 
 ### 6.3 Reflexion
-_[Nutzen, Grenzen, Risiken/Qualitätssicherung, ...]_
+_[Entwurf von Claude als Gedankenstütze. Bitte in eigenen Worten neu schreiben und diese Zeile löschen.]_
+- **Nutzen:** Mit dem Agenten konnte ich in der verfügbaren Zeit deutlich mehr umsetzen und testen, als ich allein geschafft hätte. Vor allem Tests, Sicherheit und Barrierefreiheit wären ohne KI kaum in diesem Umfang möglich gewesen.
+- **Grenzen:** Die KI kann nicht mit Nutzer:innen sprechen. Personas, Testpersonen und Entscheide musste ich selbst liefern. Fehler im Betrieb (falsches Passwort in Netlify) sah die KI erst, als ich sie meldete.
+- **Risiken:** Die KI schreibt schnell viel Code, den ich nicht Zeile für Zeile selbst geschrieben habe. Deshalb waren Tests, CI und das Prüfen im Browser so wichtig. Ein weiteres Risiko sind Geheimnisse; deshalb habe ich Passwörter nie in den Chat gegeben.
+- **Was ich mitnehme:** Klare Aufträge mit Ziel und Unterlagen bringen bessere Ergebnisse. Und ein Agent braucht feste Regeln im Repository (`AGENTS.md`), damit er über Wochen gleich arbeitet.
 
 ## 7. Anhang [Optional]
 
 > **Hinweis zu Quellen und Urheberrecht:** Bei Verwendung fremder Inhalte (z. B. Code, Texte, Bilder, Icons, Vorlagen oder Modelle) sind die Quellen und die geltenden Lizenzen bzw. Nutzungsbedingungen anzugeben und einzuhalten. Diese Angaben sind verpflichtend, auch wenn der Anhang weggelassen wird. Sie können alternativ an den betreffenden Stellen der Dokumentation oder in einer verlinkten Quellenübersicht im Repository stehen. Erforderliche Hinweise direkt im Code oder bei verwendeten Inhalten bleiben zusätzlich bestehen.
 
-Beispiele:
-- **Quellen:** _[verwendete fremde Inhalte; Quelle/Link; Lizenz bzw. Nutzungsbedingungen]_
-- **Testskript & Materialien:** _[Link/Datei]_  
-- **Rohdaten/Auswertung:** _[Link/Datei]_  
+- **Quellen:**
 
+  | Inhalt | Quelle | Lizenz |
+  |---|---|---|
+  | Schrift Inter | [rsms/inter](https://github.com/rsms/inter) über `@fontsource-variable/inter` | SIL Open Font License 1.1 |
+  | SvelteKit, Svelte, Vite, `@sveltejs/adapter-netlify` | [svelte.dev](https://svelte.dev), [vite.dev](https://vite.dev) | MIT |
+  | MongoDB Node.js-Treiber `mongodb` | [mongodb/node-mongodb-native](https://github.com/mongodb/node-mongodb-native) | Apache-2.0 |
+  | Vitest, `@vitest/coverage-v8`, Prettier, svelte-check | npm | MIT |
+  | Playwright, TypeScript (für die Typprüfung) | npm | Apache-2.0 |
+  | axe-core, `@axe-core/playwright` | [dequelabs/axe-core](https://github.com/dequelabs/axe-core) | MPL-2.0 |
+  | Icons (Navigation, Kamera, Bild, Plus, Zurück) und Favicon | eigene SVG-Pfade | – |
+  | Beispielbilder der fünf Beispielwerke | eigens mit Python erzeugt: [`scripts/beispielbilder/`](scripts/beispielbilder) | – |
+  | Vorlage dieser Dokumentation | `VORLAGE_README.md` des Moduls (Moodle) | – |
+
+  Die Abhängigkeiten werden über npm bezogen und nicht im Repository mitgeliefert; ihre Lizenztexte liegen in den jeweiligen Paketen.
+- **Testskript & Materialien:** [Usability-Test: Testplan und Protokoll](docs/usability/protokoll.md), [Testbericht der automatisierten Tests](docs/tests/testbericht.md)
+- **Rohdaten/Auswertung:** [Issue Map](docs/usability/issue-map.png), Feedback Grid im [Protokoll](docs/usability/protokoll.md#feedback-grid), Bewertung in [3.5](#35-validate), [KI-Protokoll](docs/ki-einsatz.md)
