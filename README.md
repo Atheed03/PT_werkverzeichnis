@@ -327,14 +327,15 @@ Fasst die technische Realisierung zusammen.
   - **Hindernis 1 (TP1):** Die Beispielwerke hatten nur Platzhalter statt Bilder. Als Nicht-Künstler war TP1 am Anfang verwirrt; ein neues Konto ist zudem leer.
   - **Hindernis 2 (TP2):** TP2 wollte einen Verkauf rückgängig machen und meinte, das gehe nicht. Die Funktion «Wieder verfügbar» gab es, sie lag aber auf der Detailseite, während die App nach dem Verkauf zur Übersicht springt.
   - **Wünsche:** Beschreibung bzw. Geschichte zum Werk, Status «reserviert», geplante Werke und Aufträge speichern (TP2); US-Dollar und Versandkosten (TP1); langfristig ein Feed mit Werken anderer Künstler:innen (TP2).
-  - **F2 und F6:** _[Antworten auf die Nachfragen «Wie ist der Preis zustande gekommen?» und «Würdest du den Preis so verwenden?» ergänzen]_
+  - **F2 (Preis verstanden?):** Beide erklärten den Preis als Zusammenspiel von **Grösse, Material und Aufwand**. Grösse und Material haben sie damit richtig erkannt. Den Künstlerfaktor beschrieben beide als «Aufwand»; im Modell steht er aber für Erfahrung und Bekanntheit (3 = Einstieg bis 15 = etabliert). Die Bedeutung des Faktors kam also nicht ganz an (Issue I9).
+  - **F6 (nützlich?):** Beide sind keine Künstler:innen, sagten aber, dass sie die App verwenden würden, wenn sie es wären.
 - **Nachweise:**
   - [Testplan und anonymisiertes Protokoll](docs/usability/protokoll.md): Aufgaben, Erfolgskriterien, Protokoll pro Testperson, Feedback Grid
   - Issue Map ([PNG](docs/usability/issue-map.png), [SVG](docs/usability/issue-map.svg)):
 
     ![Issue Map](docs/usability/issue-map.png)
   - Abgeleitete Issues und ihre Umsetzung: [#17](https://github.com/Atheed03/PT_werkverzeichnis/issues/17), [#19](https://github.com/Atheed03/PT_werkverzeichnis/issues/19), Pull Requests [#18](https://github.com/Atheed03/PT_werkverzeichnis/pull/18) und [#20](https://github.com/Atheed03/PT_werkverzeichnis/pull/20)
-- **Zusammenfassung der Resultate:** Beide Testpersonen lösten alle Aufgaben selbständig (10 von 10). Die Kernabläufe Erfassen, Verkaufen, Schätzen und Filtern sind damit ohne Hilfe bedienbar (H1 bestätigt). Echte Hindernisse gab es zwei: leere bzw. bildlose Beispielwerke beim Einstieg und ein schwer auffindbares «Rückgängig» nach dem Verkauf. Die übrigen Rückmeldungen sind Wünsche, die zeigen, wie Künstler:innen tatsächlich arbeiten: Werke werden reserviert, bestellt, beschrieben und verschickt.
+- **Zusammenfassung der Resultate:** Beide Testpersonen lösten alle Aufgaben selbständig (10 von 10). Die Kernabläufe Erfassen, Verkaufen, Schätzen und Filtern sind damit ohne Hilfe bedienbar (H1 bestätigt). Formel und Aufschlüsselung wurden verstanden, die Bedeutung des Künstlerfaktors nur teilweise (H2 teilweise bestätigt). Beide würden die App als Künstler:in verwenden; weil sie nicht zur Zielgruppe gehören, ist H3 damit nur unter Vorbehalt bestätigt. Echte Hindernisse gab es zwei: leere bzw. bildlose Beispielwerke beim Einstieg und ein schwer auffindbares «Rückgängig» nach dem Verkauf. Die übrigen Rückmeldungen sind Wünsche, die zeigen, wie Künstler:innen tatsächlich arbeiten: Werke werden reserviert, bestellt, beschrieben und verschickt.
 - **Abgeleitete Verbesserungen:** Bewertet nach Schweregrad (Nielsen: 0 kein Problem, 1 kosmetisch, 2 klein, 3 gross, 4 Katastrophe; Wünsche ohne Schweregrad) und priorisiert nach Nutzen für die Zielgruppe und Aufwand.
 
   | Nr. | Issue | TP | Schweregrad | Priorität | Begründung | Umsetzung |
@@ -346,6 +347,7 @@ Fasst die technische Realisierung zusammen.
   | I5 | Keine Beschreibung zum Werk | TP2 | Wunsch | mittel | Die Geschichte hilft im Verkaufsgespräch und bei Ausstellungen. | ✓ Feld «Beschreibung» |
   | I6 | Nur CHF und EUR | TP1 | Wunsch | niedrig | Für internationale Kundschaft; geringer Aufwand. | ✓ USD |
   | I7 | Versandkosten fehlen | TP1 | Wunsch | niedrig | Online-Verkäufe werden verschickt. | ✓ Feld «Versand», Preis mit Versand |
+  | I9 | Künstlerfaktor als «Aufwand» verstanden | TP1, TP2 | 2 | mittel | Wer den Faktor nach dem Aufwand pro Bild wählt statt nach der eigenen Erfahrung, bekommt uneinheitliche Preise; genau das soll die App verhindern. | offen: kurzer Hinweis beim Slider, wofür der Faktor steht |
   | I8 | Feed mit Werken anderer | TP2 | Wunsch | niedrig | Macht aus dem privaten Verzeichnis eine öffentliche Plattform (Datenschutz, Moderation). | ✗ bewusst nicht, siehe 4.1.5 |
 
   _[Schweregrad und Priorität prüfen und bei Bedarf anpassen; danach diesen Hinweis löschen.]_

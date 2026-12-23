@@ -62,6 +62,15 @@ Profil: Mitstudierende:r aus der Kleinklasse · Gerät: Handy
 | A4 Verfügbare Bilder | selbständig | Klar und schnell gefunden. |
 | Z Dunkelmodus | selbständig | Klar und schnell gefunden. |
 
+## Abschlussinterview (F2, F6)
+
+| Frage | TP1 | TP2 |
+| --- | --- | --- |
+| F2: Wie ist der Preis zustande gekommen? | Zusammenspiel von Grösse, Material und Aufwand | Zusammenspiel von Grösse, Material und Aufwand |
+| F6: Würdest du den Preis so verwenden bzw. die App nutzen? | Nicht künstlerisch tätig; würde sie als Künstler:in verwenden | Nicht künstlerisch tätig; würde sie als Künstler:in verwenden |
+
+Grösse und Material wurden richtig erkannt. Den Künstlerfaktor beschrieben beide als Aufwand; gemeint sind im Modell Erfahrung und Bekanntheit.
+
 ## Feedback Grid
 
 | Testperson | Was hat gut funktioniert, was hat gefallen? | Was hat nicht oder schlecht funktioniert, gestört oder gefehlt? | Welche neuen Ideen oder Anforderungen kamen auf? | Was war unklar (Abfolge, Begriffe, Texte)? |
