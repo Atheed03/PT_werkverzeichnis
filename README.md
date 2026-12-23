@@ -136,11 +136,21 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
   | 8 Preisbegründung | Text für Käufer:innen | Echter Mehrwert im Verkaufsgespräch | Für den Mindestumfang zu viel |
 - **Skizzen:**
 
-  _[Foto der Crazy 8s mit den Bewertungspunkten einfügen: `docs/artefakte/crazy-8s.jpg`]_
+  **Crazy 8s** (von Hand, acht Varianten in acht Minuten):
 
-  _[Kommentare der beiden Mitstudierenden (anonym: MS1, MS2) einfügen: Variante, Punkte, Kommentar]_
+  ![Crazy 8s: acht Varianten für «Preis für ein neues Werk berechnen»](docs/artefakte/crazy-8s.jpg)
 
-  _[Foto der ausgearbeiteten Skizze des Happy Path einfügen: `docs/artefakte/skizze-happy-path.jpg`. Ablauf in 4 Screens: 1 Werkverzeichnis → 2 Werk erfassen → 3 Preis berechnen → 4 Werkdetail]_
+  Die Varianten unterscheiden sich vor allem darin, **wann** der Preis entsteht (sofort im Formular, am Ende eines Wizards, nach dem Foto) und **woran** sich die Person orientiert (Slider, eigene frühere Werke, Preisspanne, Kostenpositionen). In den Skizzen reichte der Faktor noch von 1 bis 5, und Variante 6 enthielt die Arbeitszeit als eigene Kostenposition; beides wurde im Mockup geändert (siehe [3.3](#33-decide)).
+
+  **Rückmeldungen der Mitstudierenden** (zwei Personen aus der Kleinklasse):
+  - Formular: schnell und vertraut, alles auf einen Blick
+  - Wizard: für Kia mit vielen Werken zu langsam; Schritte überspringbar machen
+  - Faktor-Slider: macht den abstrakten Faktor greifbar und zeigt sofort die Wirkung
+  - Vergleich: löst das Kernproblem der Konsistenz, wichtig für Kia
+
+  **Ausgearbeitete Skizze des Happy Path** «Neues Werk erfassen und Preis festlegen» in vier Screens: 1 Verzeichnis → 2 Werk erfassen → 3 Preis berechnen → 4 Werkdetail. Sie war die Grundlage für das Mockup:
+
+  ![Skizze Happy Path: Verzeichnis, Werk erfassen, Preis berechnen, Werkdetail](docs/artefakte/skizze-happy-path.jpg)
 
 ### 3.3 Decide
 - **Gewählte Variante & Begründung:** Gewählt wurde eine **Kombination**: Das Formular (1) bildet die Basis, ergänzt durch den Faktor-Slider (3), den Vergleich mit eigenen Werken (4) und die Kostenaufschlüsselung (6).
@@ -152,7 +162,7 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
   | Preis nachvollziehbar | ja, live mit Aufschlüsselung | ja | nein |
   | Im Zeitrahmen mit SvelteKit umsetzbar | ja | ja | ja |
 
-  Aus dem Feedback übernommen: ein **Leerzustand** für neue Konten ohne Werke und eine **Orientierung am Slider** (3 = Einstieg, 15 = etabliert). Die Preisbegründung (8) und die Preisspanne (5) wurden bewusst nicht übernommen. Aus der User Journey Map kam der Entscheid, das Erfassen auf **zwei Schritte** aufzuteilen und nur Titel und Masse als Pflicht zu verlangen, um Abbrüche zu vermeiden. Die Arbeitszeit, die in der User Journey Map noch vorkam, wurde im Mockup nicht übernommen; die Formel bleibt dadurch einfach und im Test prüfbar.
+  Wie das Feedback die Entscheidung beeinflusst hat: «Ich habe mir durch das Feedback vorgenommen, alles möglichst einfach und überschaubar zu gestalten und möglichst für alle Nutzer anwendbar (Anfänger bis Profis).» Aus dem zusätzlichen KI-Feedback (gekennzeichnet, siehe [Kap. 6](#6-ki-deklaration)) übernommen wurden ein **Leerzustand** für neue Konten ohne Werke und eine **Orientierung am Slider** (3 = Einstieg, 15 = etabliert). Die Preisbegründung (8) und die Preisspanne (5) wurden bewusst nicht übernommen. Aus der User Journey Map kam der Entscheid, das Erfassen auf **zwei Schritte** aufzuteilen und nur Titel und Masse als Pflicht zu verlangen, um Abbrüche zu vermeiden. Die Arbeitszeit, die in den Skizzen und der User Journey Map noch vorkam, wurde im Mockup nicht übernommen; die Formel bleibt dadurch einfach und im Test prüfbar. Die Faktor-Skala reicht im Mockup von 3 bis 15 statt von 1 bis 5 wie in der Skizze, passend zur Formel (Breite + Höhe) × Faktor.
 - **End-to-End-Ablauf:** User Journey Map (SOLL) für den Hauptworkflow «Neues Werk erfassen und Preis festlegen», Persona Jonas, Happy Flow:
 
   | | 1) Start & Aufruf | 2) Werk erfassen | 3) Preis berechnen | 4) Speichern & Präsentieren |
