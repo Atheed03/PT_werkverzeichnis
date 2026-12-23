@@ -3,6 +3,18 @@ import { ladeSession, SESSION_COOKIE } from '#lib/server/auth.js';
 import { DESIGN_COOKIE, gueltigesDesign } from '#lib/darstellung.js';
 import { SPRACH_COOKIE, gueltigeSprache, htmlLang } from '#lib/i18n/uebersetze.js';
 
+/**
+ * Security headers for every response (the Content Security Policy itself is
+ * configured in vite.config.js, SvelteKit adds nonces for its own scripts).
+ */
+export const SICHERHEITS_HEADER = {
+	'x-content-type-options': 'nosniff',
+	'x-frame-options': 'DENY',
+	'referrer-policy': 'strict-origin-when-cross-origin',
+	'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+	'cross-origin-opener-policy': 'same-origin'
+};
+
 /** Pages that can be opened without being signed in. */
 const OEFFENTLICH = ['/login', '/registrieren', '/sprache'];
 
@@ -38,10 +50,14 @@ export async function handle({ event, resolve }) {
 
 	// set the chosen appearance on <html> already on the server, so the page does not flash
 	const design = gueltigesDesign(event.cookies.get(DESIGN_COOKIE));
-	return resolve(event, {
+	const antwort = await resolve(event, {
 		transformPageChunk: ({ html }) =>
 			html.replace('%design%', design).replace('%lang%', htmlLang(event.locals.sprache))
 	});
+	for (const [name, wert] of Object.entries(SICHERHEITS_HEADER)) {
+		if (!antwort.headers.has(name)) antwort.headers.set(name, wert);
+	}
+	return antwort;
 }
 
 /**

@@ -3,6 +3,8 @@ export default {
 	// app
 	'app.name': 'Artwork Catalogue',
 	'app.titel': '{seite} · Artwork Catalogue',
+	'app.beschreibung':
+		'Catalogue and price calculator for independent artists: record works, calculate prices, keep track of sales.',
 	'nav.label': 'Main navigation',
 	'nav.werke': 'Works',
 	'nav.rechner': 'Calculator',
@@ -54,7 +56,7 @@ export default {
 	'werke.anzahl_eins': '1 work · {verfuegbar} available',
 	'werke.anzahl': '{anzahl} works · {verfuegbar} available',
 	'werke.neu': 'New',
-	'werke.neu_label': 'Add new work',
+	'werke.neu_zusatz': ': add artwork',
 	'werke.filter_label': 'Filter by status',
 	'werke.filter_alle': 'All',
 	'werke.keins_verkauft': 'No work sold yet.',
@@ -64,6 +66,8 @@ export default {
 	'werke.erstes': 'Add first work',
 	'werke.beispieldaten': 'Load sample data',
 	'meldung.verkauft': '“{titel}” is marked as sold.',
+	'meldung.rueckgaengig': 'Undo',
+	'meldung.rueckgaengig_ok': 'Sale of “{titel}” undone.',
 	'meldung.geloescht': '“{titel}” was deleted.',
 	'meldung.beispieldaten': 'Four sample works were added. You can delete them at any time.',
 
@@ -176,6 +180,7 @@ export default {
 	'f.faktor_bereich': 'The factor must be between {faktorMin} and {faktorMax}.',
 	'f.material_bereich': 'Please enter an amount between 0 and 100,000.',
 	'f.positive_zahl': 'Please enter a positive number.',
+	'f.technik': 'Please choose a technique from the list.',
 	'f.waehrung': 'Please choose a currency.',
 	'f.rundung': 'Please choose a rounding.',
 	'f.datum_ungueltig': 'Please enter a valid date.',
@@ -189,6 +194,8 @@ export default {
 	'f.passwort_kurz': 'The password must be at least {passwortMin} characters long.',
 	'f.passwort_lang': 'The password is too long.',
 	'f.login_falsch': 'Email or password is incorrect.',
+	'f.zu_viele_versuche':
+		'Too many failed attempts. For your security, you can sign in again in {minuten} minutes.',
 	'f.bild_format': 'Please choose a JPEG, PNG or WebP photo.',
 	'f.bild_gross': 'The photo is too large (max. 5 MB).',
 	'f.bild_nicht_gefunden': 'Image not found.',

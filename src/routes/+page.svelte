@@ -29,21 +29,34 @@
 <Kopf titel={t('werke.titel')} {untertitel} gross>
 	{#snippet aktion()}
 		{#if data.anzahl.alle > 0}
-			<a class="neu" href="/werke/neu" aria-label={t('werke.neu_label')}>
+			<a class="neu" href="/werke/neu">
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-				{t('werke.neu')}
+				{t('werke.neu')}<span class="visually-hidden">{t('werke.neu_zusatz')}</span>
 			</a>
 		{/if}
 	{/snippet}
 </Kopf>
 
 <div class="inhalt">
-	{#if data.meldung === 'verkauft' && data.titel}
-		<Meldung>{t('meldung.verkauft', { titel: data.titel })}</Meldung>
-	{:else if data.meldung === 'beispieldaten'}
+	{#if data.meldung?.art === 'verkauft'}
+		{@const m = data.meldung}
+		<Meldung>
+			{t('meldung.verkauft', { titel: m.titel ?? '' })}
+			{#snippet aktion()}
+				{#if m.id}
+					<form method="POST" action="/werke/{m.id}?/rueckgaengig" use:enhance>
+						<input type="hidden" name="status" value={m.vorher} />
+						<button class="rueckgaengig">{t('meldung.rueckgaengig')}</button>
+					</form>
+				{/if}
+			{/snippet}
+		</Meldung>
+	{:else if data.meldung?.art === 'rueckgaengig'}
+		<Meldung>{t('meldung.rueckgaengig_ok', { titel: data.meldung.titel ?? '' })}</Meldung>
+	{:else if data.meldung?.art === 'beispieldaten'}
 		<Meldung>{t('meldung.beispieldaten')}</Meldung>
-	{:else if data.meldung === 'geloescht' && data.titel}
-		<Meldung>{t('meldung.geloescht', { titel: data.titel })}</Meldung>
+	{:else if data.meldung?.art === 'geloescht'}
+		<Meldung>{t('meldung.geloescht', { titel: data.meldung.titel ?? '' })}</Meldung>
 	{/if}
 
 	{#if data.anzahl.alle === 0}
@@ -91,8 +104,8 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		height: 40px;
-		padding: 0 14px 0 10px;
+		height: 44px;
+		padding: 0 16px 0 12px;
 		border-radius: 999px;
 		background: var(--akzent);
 		color: var(--auf-akzent);
@@ -114,7 +127,7 @@
 		flex-wrap: wrap;
 	}
 	.chips a {
-		height: 34px;
+		height: 44px;
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
@@ -145,6 +158,17 @@
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 12px;
+	}
+	.rueckgaengig {
+		height: 44px;
+		padding: 0 10px;
+		border: none;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-weight: 600;
+		text-decoration: underline;
+		cursor: pointer;
 	}
 	.keine {
 		color: var(--text-grau);

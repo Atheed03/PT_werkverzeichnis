@@ -57,7 +57,7 @@
 	input {
 		appearance: none;
 		width: 100%;
-		height: 28px;
+		height: 44px;
 		background: transparent;
 		margin: 0;
 		cursor: pointer;

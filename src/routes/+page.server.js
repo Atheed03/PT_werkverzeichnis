@@ -6,11 +6,12 @@ import {
 	ladeBeispieldaten
 } from '#lib/server/werke.js';
 import { benutzerId } from '#lib/server/benutzer.js';
+import { holeMeldung, setzeMeldung } from '#lib/server/meldung.js';
 
 const FILTER = /** @type {const} */ (['verfuegbar', 'verkauft']);
 
 /** @type {import('./$types').PageServerLoad} */
-export async function load({ url, locals }) {
+export async function load({ url, locals, cookies }) {
 	const userId = benutzerId(locals);
 	const param = url.searchParams.get('status');
 	const status = FILTER.find((f) => f === param) ?? null;
@@ -24,15 +25,15 @@ export async function load({ url, locals }) {
 		anzahl,
 		status,
 		waehrung: einstellungen.waehrung,
-		meldung: url.searchParams.get('meldung'),
-		titel: url.searchParams.get('titel')
+		meldung: holeMeldung(cookies)
 	};
 }
 
 /** @type {import('./$types').Actions} */
 export const actions = {
-	beispieldaten: async ({ locals }) => {
+	beispieldaten: async ({ locals, cookies }) => {
 		await ladeBeispieldaten(benutzerId(locals));
-		redirect(303, '/?meldung=beispieldaten');
+		setzeMeldung(cookies, { art: 'beispieldaten' });
+		redirect(303, '/');
 	}
 };

@@ -33,14 +33,16 @@ describe('sicheresZiel (Schutz vor Open Redirect)', () => {
 		expect(sicheresZiel(ziel)).toBe(erwartet);
 	});
 
-	// Befund S1 (Penetrationstest): Browser lesen "/\" wie "//". SvelteKit blockiert die
-	// externe Weiterleitung zwar selbst, die Funktion sollte es trotzdem erkennen.
-	it.fails.each(['/\\boese.example', '/\\/boese.example', '/\t/boese.example'])(
-		'%j → / (bekannter Befund S1)',
-		(ziel) => {
-			expect(sicheresZiel(ziel)).toBe('/');
-		}
-	);
+	// Befund S1 (behoben): Browser lesen "/\" wie "//", Tabs und Zeilenumbrüche fallen weg.
+	it.each([
+		'/\\boese.example',
+		'/\\/boese.example',
+		'/\t/boese.example',
+		'/\n/boese.example',
+		'/%5Cboese.example/x'
+	])('%j bleibt in der App (Befund S1)', (ziel) => {
+		expect(new URL(sicheresZiel(ziel), 'https://app.example').host).toBe('app.example');
+	});
 });
 
 describe('benutzerId', () => {

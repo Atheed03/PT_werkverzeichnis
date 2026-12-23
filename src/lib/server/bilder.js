@@ -1,6 +1,6 @@
 import { Binary, ObjectId } from 'mongodb';
 import { getDb } from './db.js';
-import { pruefeBild } from '#lib/bild.js';
+import { pruefeBild, passtZumTyp } from '#lib/bild.js';
 
 async function bilderCollection() {
 	return (await getDb()).collection('bilder');
@@ -12,12 +12,21 @@ async function bilderCollection() {
  * @param {File} datei already validated with pruefeBild()
  */
 export async function speichereBild(userId, datei) {
-	const daten = Buffer.from(await datei.arrayBuffer());
+	return speichereBildDaten(userId, datei.type, Buffer.from(await datei.arrayBuffer()));
+}
+
+/**
+ * Stores image bytes (e.g. the example pictures) and returns the id.
+ * @param {string} userId
+ * @param {string} typ
+ * @param {Buffer} daten
+ */
+export async function speichereBildDaten(userId, typ, daten) {
 	const res = await (
 		await bilderCollection()
 	).insertOne({
 		userId,
-		typ: datei.type,
+		typ,
 		groesse: daten.length,
 		daten: new Binary(daten),
 		erstelltAm: new Date()
@@ -62,7 +71,9 @@ export async function bildAusFormular(userId, formData) {
 	if (datei instanceof File && datei.size > 0) {
 		const fehler = pruefeBild(datei);
 		if (fehler) return { fehler };
-		return { bildId: await speichereBild(userId, datei) };
+		const daten = Buffer.from(await datei.arrayBuffer());
+		if (!passtZumTyp(daten, datei.type)) return { fehler: 'f.bild_format' };
+		return { bildId: await speichereBildDaten(userId, datei.type, daten) };
 	}
 	if (formData.get('bildEntfernen') === '1') return { bildId: null };
 	return {};

@@ -182,7 +182,8 @@
 		border: none;
 		color: var(--rot);
 		font-size: 14px;
-		padding: 8px;
+		min-height: 44px;
+		padding: 0 16px;
 		cursor: pointer;
 		align-self: center;
 	}

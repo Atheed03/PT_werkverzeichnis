@@ -55,7 +55,8 @@ async function ensureIndexes(database) {
 	await Promise.all([
 		database.collection('benutzer').createIndex({ email: 1 }, { unique: true }),
 		database.collection('werke').createIndex({ userId: 1, erstelltAm: -1 }),
-		// sessions are removed automatically by MongoDB after expiry
-		database.collection('sessions').createIndex({ ablauf: 1 }, { expireAfterSeconds: 0 })
+		// sessions and failed sign-ins are removed automatically by MongoDB after expiry
+		database.collection('sessions').createIndex({ ablauf: 1 }, { expireAfterSeconds: 0 }),
+		database.collection('fehlversuche').createIndex({ ablauf: 1 }, { expireAfterSeconds: 0 })
 	]);
 }

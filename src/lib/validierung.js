@@ -63,6 +63,8 @@ export function validiereWerk(eingabe, { aktuellesJahr = new Date().getFullYear(
 	if (!titel) fehler.titel = 'f.titel_leer';
 	else if (titel.length > 80) fehler.titel = 'f.titel_lang';
 
+	if (!TECHNIKEN.includes(technik)) fehler.technik = 'f.technik';
+
 	masse('breite', breite, fehler);
 	masse('hoehe', hoehe, fehler);
 
@@ -140,7 +142,16 @@ export function validiereVerkaufsdatum(wert, heute = new Date()) {
 	const text = String(wert ?? '');
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return { fehler: 'f.datum_ungueltig' };
 	const datum = new Date(text + 'T00:00:00');
-	if (Number.isNaN(datum.getTime())) return { fehler: 'f.datum_ungueltig' };
+	// JavaScript turns 2026-02-30 into 2 March; compare back to catch impossible dates
+	const [jahr, monat, tag] = text.split('-').map(Number);
+	if (
+		Number.isNaN(datum.getTime()) ||
+		datum.getFullYear() !== jahr ||
+		datum.getMonth() + 1 !== monat ||
+		datum.getDate() !== tag
+	) {
+		return { fehler: 'f.datum_ungueltig' };
+	}
 	const ende = new Date(heute);
 	ende.setHours(23, 59, 59, 999);
 	if (datum > ende) return { fehler: 'f.datum_zukunft' };

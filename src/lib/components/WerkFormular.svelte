@@ -82,11 +82,11 @@
 
 	/** @param {Record<string,string>} f */
 	function hatSchritt1Fehler(f) {
-		return ['bild', 'titel', 'breite', 'hoehe', 'jahr'].some((k) => k in f);
+		return ['bild', 'titel', 'technik', 'breite', 'hoehe', 'jahr'].some((k) => k in f);
 	}
 
 	function weiter() {
-		fehler = validiereSchritt1({ titel, breite, hoehe, jahr });
+		fehler = validiereSchritt1({ titel, technik, breite, hoehe, jahr });
 		if (Object.keys(fehler).length === 0) {
 			schritt = 2;
 			window.scrollTo({ top: 0 });
@@ -145,6 +145,7 @@
 			label={t('formular.technik')}
 			name="technik"
 			bind:value={technik}
+			fehler={fehler.technik}
 			optionen={TECHNIKEN.map((x) => ({ wert: x, label: technikName(x) }))}
 		/>
 		<div class="zwei">

@@ -4,3 +4,12 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Security headers also for static files (pages get them from src/hooks.server.js)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"

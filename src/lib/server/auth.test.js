@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMemoryDb } from './memory-db.js';
+import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
+import { frischeDb, schliesseDb } from './test-datenbank.js';
 import { tokenHash } from './passwort.js';
 
 const speicher = vi.hoisted(() => ({ db: /** @type {any} */ (null) }));
@@ -10,9 +10,10 @@ const { registriere, anmelden, erstelleSession, ladeSession, abmelden, SESSION_T
 
 const KONTO = { name: 'Kia', email: 'kia@example.ch', passwort: 'pinsel-2026' };
 
-beforeEach(() => {
-	speicher.db = createMemoryDb();
+beforeEach(async () => {
+	speicher.db = await frischeDb();
 });
+afterAll(schliesseDb);
 
 describe('registriere', () => {
 	it('legt ein Konto an und speichert nur einen Hash des Passworts', async () => {

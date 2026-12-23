@@ -16,11 +16,11 @@
 			name="sprache"
 			value={o.wert}
 			lang={o.wert}
-			aria-label={o.name}
 			aria-pressed={sprache() === o.wert}
 			class:aktiv={sprache() === o.wert}
 		>
-			{o.label}
+			<!-- visible text is part of the accessible name (WCAG 2.5.3) -->
+			{o.label}<span class="visually-hidden"> – {o.name}</span>
 		</button>
 	{/each}
 </form>
@@ -36,8 +36,8 @@
 	button {
 		border: none;
 		background: none;
-		height: 28px;
-		min-width: 40px;
+		height: 44px;
+		min-width: 48px;
 		border-radius: 999px;
 		font-size: 13px;
 		font-weight: 600;

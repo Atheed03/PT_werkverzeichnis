@@ -17,10 +17,20 @@ export function setzeSessionCookie(cookies, token, ablauf) {
 	});
 }
 
+const BASIS = 'http://app.invalid';
+
 /**
  * Only allows redirects to paths inside the app (no open redirect).
+ * The target is resolved like a browser does, so tricks such as "/\\evil.example"
+ * or tabs and line breaks are recognised as another site.
  * @param {string | null} ziel
  */
 export function sicheresZiel(ziel) {
-	return ziel && ziel.startsWith('/') && !ziel.startsWith('//') ? ziel : '/';
+	if (!ziel || !ziel.startsWith('/')) return '/';
+	try {
+		const url = new URL(ziel, BASIS);
+		return url.origin === BASIS ? url.pathname + url.search + url.hash : '/';
+	} catch {
+		return '/';
+	}
 }

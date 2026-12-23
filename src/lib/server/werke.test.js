@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMemoryDb } from './memory-db.js';
+import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
+import { frischeDb, schliesseDb } from './test-datenbank.js';
 
 // Whitebox: the service runs against the in-memory database instead of MongoDB.
 const speicher = vi.hoisted(() => ({ db: /** @type {any} */ (null) }));
@@ -19,6 +19,7 @@ const {
 	STANDARD_EINSTELLUNGEN
 } = await import('./werke.js');
 const { speichereBild, ladeBild } = await import('./bilder.js');
+const { passtZumTyp } = await import('#lib/bild.js');
 
 const KIA = 'user-kia';
 const JONAS = 'user-jonas';
@@ -37,9 +38,10 @@ const daten = (x = {}) => ({
 
 const bildDatei = () => new File([new Uint8Array([1, 2, 3])], 'a.png', { type: 'image/png' });
 
-beforeEach(() => {
-	speicher.db = createMemoryDb();
+beforeEach(async () => {
+	speicher.db = await frischeDb();
 });
+afterAll(schliesseDb);
 
 describe('erstelleWerk / ladeWerk', () => {
 	it('berechnet den Preis beim Speichern: (50 + 70) × 7.5 + 80 = 980', async () => {
@@ -72,7 +74,8 @@ describe('erstelleWerk / ladeWerk', () => {
 
 describe('listeWerke / zaehleWerke', () => {
 	it('liefert nur eigene Werke, neueste zuerst, optional nach Status gefiltert', async () => {
-		vi.useFakeTimers();
+		// only fake the clock: the MongoDB driver needs real timers
+		vi.useFakeTimers({ toFake: ['Date'] });
 		vi.setSystemTime(new Date('2026-12-01'));
 		const a = await erstelleWerk(KIA, daten({ titel: 'A' }));
 		vi.setSystemTime(new Date('2026-12-02'));
@@ -193,6 +196,15 @@ describe('ladeBeispieldaten', () => {
 		expect(werke.find((w) => w.titel === 'Rheinufer')?.status).toBe('verkauft');
 		// Stille Stunde: (80 + 100) × 7 + 150 = 1410
 		expect(werke.find((w) => w.titel === 'Stille Stunde')?.preis).toBe(1410);
+	});
+
+	it('legt zu jedem Beispielwerk ein echtes Bild an (Befund U5)', async () => {
+		await ladeBeispieldaten(KIA);
+		for (const werk of await listeWerke(KIA)) {
+			const bild = await ladeBild(KIA, /** @type {string} */ (werk.bildId));
+			expect(bild?.typ, werk.titel).toBe('image/jpeg');
+			expect(passtZumTyp(/** @type {Uint8Array} */ (bild?.daten), 'image/jpeg')).toBe(true);
+		}
 	});
 
 	it('lädt keine Beispiele, wenn schon ein eigenes Werk existiert', async () => {

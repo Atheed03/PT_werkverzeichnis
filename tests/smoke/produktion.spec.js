@@ -56,10 +56,16 @@ test('P20 HTTPS mit HSTS (nur live)', async ({ request }) => {
 	expect(res.headers()['strict-transport-security']).toMatch(/max-age=\d+/);
 });
 
-// Befund S3: keine Sicherheits-Header gegen Clickjacking, MIME-Sniffing und fremde Skripte.
-test.fail('P15 Sicherheits-Header sind gesetzt (Befund S3)', async ({ request }) => {
+// Befund S3 (behoben, Regressionstest): Sicherheits-Header gegen Clickjacking, MIME-Sniffing und fremde Skripte.
+test('P15 Sicherheits-Header und Content Security Policy sind gesetzt (Befund S3)', async ({
+	request
+}) => {
 	const h = (await request.get('/login')).headers();
 	expect(h['x-content-type-options']).toBe('nosniff');
-	expect(h['content-security-policy'] ?? h['x-frame-options']).toBeTruthy();
-	expect(h['referrer-policy']).toBeTruthy();
+	expect(h['x-frame-options']).toBe('DENY');
+	expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
+	const csp = h['content-security-policy'] ?? '';
+	expect(csp).toContain("frame-ancestors 'none'");
+	expect(csp).toMatch(/script-src 'self' 'nonce-/);
+	expect(csp).toContain("object-src 'none'");
 });
