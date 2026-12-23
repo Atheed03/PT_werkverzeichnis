@@ -185,3 +185,18 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 - Den Instagram-Feed nicht umgesetzt und in der README begründet.
 
 **Wie geprüft:** Neue Unit-Tests (Preis mit Versand, Validierung, Status), Blackbox-Tests für Grenzwerte und Status-Wechsel, vier neue E2E-Abläufe, axe-Prüfung der neuen Bildschirme. Insgesamt 355 Tests grün. Screenshots hell und dunkel angeschaut; eine Beschriftung («Als fertig markieren») war zu lang für den Knopf und wurde gekürzt.
+
+### 23.12.2026 – Projektdokumentation nach Bewertungsraster (Issues #6, #7)
+
+**Auftrag an den Agent:** Die README so vervollständigen, dass sie das Bewertungsraster «PT Projekt – Anforderungen und Bewertung» vollständig abdeckt.
+
+**Was der Agent gemacht hat:**
+
+- Kapitel 1–3.4 aus meinen Unterlagen von Woche 9 und 10 geschrieben (Personas, Crazy-8s-Varianten, Entscheid, User Journey Map, Mockup-Beschreibung), dazu Informationsarchitektur und Screenshots der fertigen App.
+- Kapitel 3.5 aus dem Usability-Protokoll übertragen; Protokoll anonymisiert und ohne Passwörter unter `docs/usability/` abgelegt, Issue Map als Bild nachgezeichnet. Schweregrad und Priorität als Vorschlag eingetragen.
+- Kapitel 6 (KI-Deklaration) als Entwurf, Kapitel 7 mit Quellen und Lizenzen aller Bibliotheken.
+- Favicon (bisher Svelte-Logo aus der Vorlage) durch ein eigenes Icon ersetzt; Skripte für die Beispielbilder ins Repository gelegt.
+
+**Wie geprüft:** Alle Links, Bilder und Anker der README automatisch geprüft; Mermaid-Diagramme im Browser gerendert; Lizenzen aus den Paketen gelesen.
+
+**Offen, nur durch mich:** Fotos der Crazy 8s und der Skizze, Kommentare der Mitstudierenden, Figma-Link und Screens, Netlify-Permalink der getesteten Version, Zeiten/SEQ und Antworten zu F2/F6, Schweregrade bestätigen, Reflexion 6.3 in eigenen Worten, Video.
