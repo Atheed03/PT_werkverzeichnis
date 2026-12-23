@@ -320,6 +320,24 @@ test.describe('Wünsche aus dem Usability-Test', () => {
 		await expect(page.locator('main .titelzeile')).toContainText('Verfügbar');
 	});
 
+	test('TP1–TP3: Hinweis erklärt den Künstlerfaktor, der Regler ist damit verknüpft', async ({
+		page
+	}) => {
+		for (const pfad of ['/rechner', '/werke/neu', '/einstellungen']) {
+			await oeffne(page, pfad);
+			if (pfad === '/werke/neu') {
+				// the slider is on step 2
+				await page.getByLabel('Titel').fill('Abendrot');
+				await page.getByLabel('Breite (cm)').fill('50');
+				await page.getByLabel('Höhe (cm)').fill('70');
+				await page.getByRole('button', { name: 'Weiter zum Preis' }).click();
+			}
+			const regler = page.getByRole('slider').first();
+			await expect(regler).toHaveAccessibleDescription(/Erfahrung und Bekanntheit/);
+			await expect(page.getByText(/nicht für den Aufwand pro Werk/)).toBeVisible();
+		}
+	});
+
 	test('TP1: Währung USD in den Einstellungen gilt im Rechner', async ({ page }) => {
 		await oeffne(page, '/einstellungen');
 		await page.getByLabel('Währung').selectOption('USD');

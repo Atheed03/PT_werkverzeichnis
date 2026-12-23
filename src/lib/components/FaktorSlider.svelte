@@ -21,6 +21,7 @@
 		max={FAKTOR_MAX}
 		step="0.5"
 		bind:value
+		aria-describedby="{id}-hinweis"
 		style:--prozent="{prozent}%"
 	/>
 	<div class="skala" aria-hidden="true">
@@ -28,6 +29,7 @@
 			{FAKTOR_MAX} · {t('stufe.etabliert')}
 		</span>
 	</div>
+	<p class="hinweis" id="{id}-hinweis">{t('faktor.hinweis')}</p>
 	{#if fehler}<p class="fehler">{t(fehler)}</p>{/if}
 </div>
 
@@ -100,6 +102,11 @@
 		display: flex;
 		justify-content: space-between;
 		font-size: 12px;
+		color: var(--text-grau);
+	}
+	.hinweis {
+		font-size: 13px;
+		line-height: 1.4;
 		color: var(--text-grau);
 	}
 	.fehler {

@@ -1,6 +1,6 @@
 # Testbericht Werkverzeichnis
 
-Stand: 21.12.2026 · App: https://werkverzeichnis-atheed.netlify.app
+Stand: 21.12.2026, ergänzt am 23.12.2026 (Hinweis beim Künstlerfaktor) · App: https://werkverzeichnis-atheed.netlify.app
 
 Geprüft wurde in zwei Runden:
 
@@ -9,16 +9,16 @@ Geprüft wurde in zwei Runden:
 
 ## Zusammenfassung
 
-| Kennzahl                                                   | Vor den Tests | Erstprüfung         | Nachtest                             |
-| ---------------------------------------------------------- | ------------- | ------------------- | ------------------------------------ |
-| Automatisierte Tests                                       | 58            | 297                 | **355** (167 Vitest, 188 Playwright) |
-| Abdeckung Logik und Server (Anweisungen / Zweige)          | 41 % / 48 %   | 98 % / 92 %         | **99 % / 94 %**                      |
-| Server-Tests gegen echte MongoDB                           | nein          | nein                | **ja** (in der CI)                   |
-| WCAG-2.2-AA-Verstösse (axe, alle Bildschirme, hell/dunkel) | nicht geprüft | 1 Regel             | **0**                                |
-| Lighthouse Login (mobil, Produktions-Build)                | nicht geprüft | 98 · 100 · 100 · 91 | **98 · 100 · 100 · 100**             |
-| Offene Befunde mittel / niedrig / info                     | –             | 5 / 8 / 1           | **0 / 1 / 3**                        |
-| Wünsche aus dem Usability-Test umgesetzt                   | –             | –                   | **7 von 8** (Feed bewusst nicht)     |
-| Bewertung                                                  | –             | 86 / 100            | **96 / 100**                         |
+| Kennzahl                                                   | Vor den Tests | Erstprüfung         | Nachtest                                        |
+| ---------------------------------------------------------- | ------------- | ------------------- | ----------------------------------------------- |
+| Automatisierte Tests                                       | 58            | 297                 | **356** (167 Vitest, 189 Playwright)            |
+| Abdeckung Logik und Server (Anweisungen / Zweige)          | 41 % / 48 %   | 98 % / 92 %         | **99 % / 94 %**                                 |
+| Server-Tests gegen echte MongoDB                           | nein          | nein                | **ja** (in der CI)                              |
+| WCAG-2.2-AA-Verstösse (axe, alle Bildschirme, hell/dunkel) | nicht geprüft | 1 Regel             | **0**                                           |
+| Lighthouse Login (mobil, Produktions-Build)                | nicht geprüft | 98 · 100 · 100 · 91 | **98 · 100 · 100 · 100**                        |
+| Offene Befunde mittel / niedrig / info                     | –             | 5 / 8 / 1           | **0 / 1 / 3**                                   |
+| Wünsche aus dem Usability-Test umgesetzt                   | –             | –                   | **8 von 10** (Feed und Portfolio bewusst nicht) |
+| Bewertung                                                  | –             | 86 / 100            | **96 / 100**                                    |
 
 Lighthouse-Reihenfolge: Performance · Barrierefreiheit · Best Practices · SEO. `npm audit`: 0 Schwachstellen in beiden Runden.
 
@@ -226,16 +226,18 @@ Jeder Befund hat jetzt einen Regressionstest. Zusätzlich: Meta-Beschreibung (Li
 
 ## Wünsche aus dem Usability-Test (PR #20)
 
-| Wunsch                                          | Von | Umsetzung                                                                                                                                                                      | Test                |
-| ----------------------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
-| Verkauf rückgängig machen                       | TP2 | «Rückgängig» direkt in der Meldung (siehe U4)                                                                                                                                  | A2b, TP2b           |
-| Beispielwerke ohne Bilder verwirren             | TP1 | fünf Beispielwerke mit gemalten Bildern bzw. Skizze                                                                                                                            | E1, Unit            |
-| Beschreibung / Geschichte zum Werk              | TP2 | Feld «Beschreibung» (bis 1000 Zeichen, Zeilenumbrüche bleiben), auf der Detailseite                                                                                            | TP2a, W38/W39       |
-| Status «reserviert» bzw. «zur Auswahl gestellt» | TP2 | Status «Reserviert» mit eigenem Filter, «Reservieren» und «Reservierung aufheben»                                                                                              | TP2b, T04/T06       |
-| Geplante Werke und Auftragsarbeiten speichern   | TP2 | Status «Geplant»: im Formular wählbar oder direkt aus dem Rechner, später «Als fertig»                                                                                         | TP2c, T01–T03       |
-| Währung Dollar                                  | TP1 | USD in den Einstellungen                                                                                                                                                       | TP1, E08            |
-| Versandkosten                                   | TP1 | Feld «Versand» im Rechner und pro Werk, «Preis mit Versand» (nicht gerundet)                                                                                                   | TP2c, Unit, W34–W37 |
-| Feed wie Instagram                              | TP2 | **nicht umgesetzt:** Das Werkverzeichnis ist bewusst privat. Ein öffentlicher Feed wäre ein eigenes Produkt mit Moderation, Datenschutz und Freigaben. Ausblick in der README. | –                   |
+| Wunsch                                          | Von     | Umsetzung                                                                                                                                                                      | Test                |
+| ----------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| Verkauf rückgängig machen                       | TP2     | «Rückgängig» direkt in der Meldung (siehe U4)                                                                                                                                  | A2b, TP2b           |
+| Beispielwerke ohne Bilder verwirren             | TP1     | fünf Beispielwerke mit gemalten Bildern bzw. Skizze                                                                                                                            | E1, Unit            |
+| Beschreibung / Geschichte zum Werk              | TP2     | Feld «Beschreibung» (bis 1000 Zeichen, Zeilenumbrüche bleiben), auf der Detailseite                                                                                            | TP2a, W38/W39       |
+| Status «reserviert» bzw. «zur Auswahl gestellt» | TP2     | Status «Reserviert» mit eigenem Filter, «Reservieren» und «Reservierung aufheben»                                                                                              | TP2b, T04/T06       |
+| Geplante Werke und Auftragsarbeiten speichern   | TP2     | Status «Geplant»: im Formular wählbar oder direkt aus dem Rechner, später «Als fertig»                                                                                         | TP2c, T01–T03       |
+| Währung Dollar                                  | TP1     | USD in den Einstellungen                                                                                                                                                       | TP1, E08            |
+| Versandkosten                                   | TP1     | Feld «Versand» im Rechner und pro Werk, «Preis mit Versand» (nicht gerundet)                                                                                                   | TP2c, Unit, W34–W37 |
+| Feed wie Instagram                              | TP2     | **nicht umgesetzt:** Das Werkverzeichnis ist bewusst privat. Ein öffentlicher Feed wäre ein eigenes Produkt mit Moderation, Datenschutz und Freigaben. Ausblick in der README. | –                   |
+| Künstlerfaktor nicht verstanden                 | TP1–TP3 | Hinweis unter dem Regler: wofür der Faktor steht, Schritt für Schritt erhöhen; per `aria-describedby` verknüpft                                                                | TP1–TP3, axe        |
+| Portfolio mit Benachrichtigung bei Interesse    | TP3     | **nicht umgesetzt:** braucht öffentliche Seiten, Kontaktdaten von Kund:innen und Benachrichtigungen; als nächster Ausbau in der README vorgemerkt                              | –                   |
 
 ## Offene Punkte
 
@@ -254,6 +256,6 @@ Jeder Befund hat jetzt einen Regressionstest. Zusätzlich: Meta-Beschreibung (Li
 | Sicherheit                 | 20      | 15          | **19**   | Login-Bremse, CSP und Header ergänzt, alle Angriffe abgewehrt. Abzug: R1.                                          |
 | Barrierefreiheit und UX    | 20      | 16          | **19**   | Keine WCAG-Verstösse, Lighthouse 100, Wünsche der Testpersonen umgesetzt. Abzug: R4, nur zwei Testpersonen.        |
 | Code-Qualität              | 15      | 14          | **14**   | Klare Struktur, Typprüfung ohne Fehler, jede Funktion getestet. Abzug: Detailseite ist durch die Status gewachsen. |
-| Tests und Automatisierung  | 10      | 9           | **10**   | 355 Tests, 99 % Abdeckung, echte MongoDB in der CI, Smoke-Test gegen Deploy Preview und live.                      |
+| Tests und Automatisierung  | 10      | 9           | **10**   | 356 Tests, 99 % Abdeckung, echte MongoDB in der CI, Smoke-Test gegen Deploy Preview und live.                      |
 | Performance und Robustheit | 10      | 9           | **9**    | Lighthouse 98, kein Absturz ohne Datenbank. Abzug: R3.                                                             |
 | **Total**                  | **100** | **86**      | **96**   |                                                                                                                    |

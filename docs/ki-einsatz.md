@@ -200,3 +200,17 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 **Wie geprüft:** Alle Links, Bilder und Anker der README automatisch geprüft; Mermaid-Diagramme im Browser gerendert; Lizenzen aus den Paketen gelesen.
 
 **Offen, nur durch mich:** Fotos der Crazy 8s und der Skizze, Kommentare der Mitstudierenden, Figma-Link und Screens, Netlify-Permalink der getesteten Version, Zeiten/SEQ und Antworten zu F2/F6, Schweregrade bestätigen, Reflexion 6.3 in eigenen Worten, Video.
+
+### 23.12.2026 – Ergebnisse F2/F6, Test mit einer Malerin, Hinweis beim Künstlerfaktor (Issue #24)
+
+**Auftrag an den Agent:** Meine Angaben zum Usability-Test (Gerät TP2, Antworten zu F2 und F6) und den freien Test einer Malerin aus meinem Umfeld (TP3) dokumentieren. Danach einen kurzen, sauberen Hinweis beim Künstlerfaktor einbauen, weil ihn niemand richtig verstanden hat.
+
+**Was der Agent gemacht hat:**
+
+- F2, F6 und TP3 in Protokoll, README 3.5, Issue Map und Testbericht eingetragen, dazu die Einschränkungen (frei ausprobiert, Familie). Neue Issues I9 (Faktor) und I10 (Portfolio, nicht umgesetzt).
+- Hinweis unter dem Faktor-Regler auf Deutsch und Englisch, per `aria-describedby` mit dem Regler verknüpft. Den Gedanken «Schritt für Schritt erhöhen» hat TP3 selbst geäussert.
+- E2E-Test für alle drei Stellen mit Regler; betroffene Screenshots neu aufgenommen.
+
+**Wie geprüft:** `npm run check`, Unit-Tests, E2E- und UI-Tests inklusive axe (hell und dunkel, Handy und Desktop), Build; Screenshots und Issue Map angesehen.
+
+**Von mir entschieden:** Den Hinweis einbauen, Portfolio-Wunsch nicht in diesem Projekt umsetzen.

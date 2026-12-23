@@ -44,6 +44,8 @@ export default {
 	'stufe.etabliert': 'Established',
 	'faktor.kuenstlerfaktor': 'Artist factor',
 	'faktor.standardfaktor': 'Default factor',
+	'faktor.hinweis':
+		'Reflects your experience and recognition, not the effort per piece. As demand for your work grows, raise it step by step.',
 
 	// price
 	'preis.empfohlen': 'Recommended price',

@@ -44,6 +44,8 @@ export default {
 	'stufe.etabliert': 'Etabliert',
 	'faktor.kuenstlerfaktor': 'Künstlerfaktor',
 	'faktor.standardfaktor': 'Standardfaktor',
+	'faktor.hinweis':
+		'Steht für deine Erfahrung und Bekanntheit, nicht für den Aufwand pro Werk. Wenn deine Werke gefragter werden, erhöhst du ihn Schritt für Schritt.',
 
 	// price
 	'preis.empfohlen': 'Empfohlener Preis',
