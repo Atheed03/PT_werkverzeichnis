@@ -177,7 +177,15 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
   Weitere Workflows: Werk bearbeiten, Werk als verkauft markieren, Verzeichnis filtern (verfügbar/verkauft).
 - **Mockup:** Link siehe «Figma / Referenz-Mockup» in der [Projektübersicht](#projektübersicht--zugänge). Klickbarer Prototyp für das iPhone 17 (402 × 874 px) mit 8 Screens; er startet im Leerzustand, wie bei einer neuen Nutzerin.
 
-  _[Export der 8 Figma-Screens einfügen: `docs/mockup/01-werke.png` bis `08-einstellungen.png`]_
+  | 01 Werke | 02 Werke (leer) | 03 Werk erfassen | 04 Preis berechnen |
+  |---|---|---|---|
+  | ![01 Werke](docs/mockup/01-werke.png) | ![02 Werke leer](docs/mockup/02-werke-leer.png) | ![03 Werk erfassen](docs/mockup/03-werk-erfassen.png) | ![04 Preis berechnen](docs/mockup/04-preis-berechnen.png) |
+
+  | 05 Werkdetail | 06 Dialog Verkauf | 07 Schnellrechner | 08 Einstellungen |
+  |---|---|---|---|
+  | ![05 Werkdetail](docs/mockup/05-werkdetail.png) | ![06 Dialog Verkauf](docs/mockup/06-dialog-verkauf.png) | ![07 Schnellrechner](docs/mockup/07-schnellrechner.png) | ![08 Einstellungen](docs/mockup/08-einstellungen.png) |
+
+  Export aus Figma (2x). Graue Flächen sind Platzhalter für Fotos; das Foto ist im Mockup optional.
 
   | Screen | Inhalt | Verknüpfungen |
   |---|---|---|
