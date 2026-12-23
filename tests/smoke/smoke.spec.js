@@ -100,7 +100,8 @@ test('S05 Datenbank: Live verbunden, lokal ohne DB mit verständlicher Meldung',
 	baseURL
 }) => {
 	const res = await loginVersuch(request, /** @type {string} */ (baseURL), {
-		email: 'smoke-test-gibt-es-nicht@example.ch',
+		// new address per run: the login brake (5 attempts per account) must not block the smoke test
+		email: `smoke-${Date.now()}@example.ch`,
 		passwort: 'kein-passwort'
 	});
 	expect(res.type).toBe('failure');
