@@ -26,7 +26,13 @@ async function loginVersuch(request, baseURL, felder) {
 test('S01 Login-Seite lädt ohne Fehler, alle Dateien kommen an', async ({ page }) => {
 	/** @type {string[]} */
 	const probleme = [];
-	page.on('console', (m) => m.type() === 'error' && probleme.push(`console: ${m.text()}`));
+	/** @type {string[]} console errors from frames that are not our page (see below) */
+	const fremdeFrames = [];
+	page.on('console', (m) => {
+		if (m.type() !== 'error') return;
+		const eigeneSeite = m.location().url.startsWith(new URL(page.url() || 'http://x').origin);
+		(eigeneSeite ? probleme : fremdeFrames).push(`console: ${m.text()} (${m.location().url})`);
+	});
 	page.on('pageerror', (e) => probleme.push(`pageerror: ${e.message}`));
 	page.on('response', (r) => r.status() >= 400 && probleme.push(`${r.status()} ${r.url()}`));
 
@@ -47,20 +53,23 @@ test('S01 Login-Seite lädt ohne Fehler, alle Dateien kommen an', async ({ page 
 	);
 	expect(appGestartet, 'SvelteKit-Skript mit Nonce ausgeführt').toBe(true);
 
-	// Netlify injects the "Powered by Netlify" badge as an inline script without our nonce on
-	// Free-plan projects. Our CSP blocks it on purpose; according to the Netlify docs the badge
-	// then simply does not render and nothing else is affected. Only these blocks are accepted.
-	const fremdeInlineSkripte = await page.evaluate(
-		() => [...document.scripts].filter((s) => !s.src && !s.nonce && s.textContent?.trim()).length
+	// Netlify injects the "Powered by Netlify" badge on Free-plan projects; it runs in its own
+	// inline frame without our nonce. Our CSP blocks it on purpose; according to the Netlify docs
+	// the badge then simply does not render and nothing else is affected. Errors from such frames
+	// are only accepted live and only if they are exactly this CSP block.
+	const unerwartet = fremdeFrames.filter(
+		(p) =>
+			!(
+				LIVE && p.includes('Executing inline script violates the following Content Security Policy')
+			)
 	);
-	const csp = probleme.filter((p) => p.includes('Executing inline script violates'));
-	if (LIVE && csp.length > 0 && csp.length <= fremdeInlineSkripte) {
+	if (fremdeFrames.length > unerwartet.length) {
 		test.info().annotations.push({
 			type: 'hinweis',
-			description: `${csp.length} von Netlify eingefügtes Inline-Skript durch die CSP blockiert (Badge)`
+			description: 'Von Netlify eingefügtes Badge-Skript durch die CSP blockiert (gewollt)'
 		});
-		probleme.splice(0, probleme.length, ...probleme.filter((p) => !csp.includes(p)));
 	}
+	probleme.push(...unerwartet);
 	expect(probleme).toEqual([]);
 });
 
