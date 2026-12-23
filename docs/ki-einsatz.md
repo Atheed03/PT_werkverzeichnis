@@ -200,3 +200,16 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 **Wie geprüft:** Alle Links, Bilder und Anker der README automatisch geprüft; Mermaid-Diagramme im Browser gerendert; Lizenzen aus den Paketen gelesen.
 
 **Offen, nur durch mich:** Fotos der Crazy 8s und der Skizze, Kommentare der Mitstudierenden, Figma-Link und Screens, Netlify-Permalink der getesteten Version, Zeiten/SEQ und Antworten zu F2/F6, Schweregrade bestätigen, Reflexion 6.3 in eigenen Worten, Video.
+
+### 23.12.2026 – Live-Smoke-Test nach dem Merge (Issue #7)
+
+**Auftrag an den Agent:** Herausfinden, warum der Smoke-Test gegen die Live-App nach dem Merge rot ist, und ihn reparieren.
+
+**Was der Agent gemacht hat:**
+
+- Ursache gefunden: Netlify fügt auf Free-Projekten ein Inline-Skript für das Badge «Powered by Netlify» ein, das unsere Content Security Policy blockiert. Das Badge lässt sich im Free-Plan nicht abschalten (von mir in den Netlify-Einstellungen geprüft).
+- Entscheid: CSP bleibt streng (kein `'unsafe-inline'`). Der Smoke-Test akzeptiert nur Fehler aus fremden Frames, die genau diese CSP-Blockade sind, und prüft zusätzlich, dass das eigene SvelteKit-Skript mit Nonce läuft.
+- Nebenbei: Test S05 nutzte immer dieselbe E-Mail-Adresse und lief bei mehreren Läufen hintereinander in die Login-Bremse. Jetzt neue Adresse pro Lauf.
+- Entscheid in README 3.4.2 und im Testbericht (R5) festgehalten.
+
+**Wie geprüft:** Smoke-Tests lokal gegen den Produktions-Build und dreimal per GitHub Actions gegen die Live-App; der letzte Lauf: 10 von 10 bestanden.
