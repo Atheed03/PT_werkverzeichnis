@@ -6,7 +6,9 @@ describe('berechnePreis', () => {
 		expect(berechnePreis({ breite: 60, hoehe: 80, faktor: 7.5, material: 100 })).toEqual({
 			groesse: 1050,
 			material: 100,
-			total: 1150
+			total: 1150,
+			versand: 0,
+			mitVersand: 1150
 		});
 	});
 
@@ -26,7 +28,21 @@ describe('berechnePreis', () => {
 
 	it('behandelt ungültige und negative Werte als 0 statt NaN', () => {
 		const r = berechnePreis({ breite: NaN, hoehe: -5, faktor: 7.5, material: -20 });
-		expect(r).toEqual({ groesse: 0, material: 0, total: 0 });
+		expect(r).toEqual({ groesse: 0, material: 0, total: 0, versand: 0, mitVersand: 0 });
+	});
+
+	it('rechnet den Versand zum Preis für die Kundschaft dazu, ohne ihn zu runden (Wunsch TP1)', () => {
+		const r = berechnePreis({
+			breite: 50,
+			hoehe: 70,
+			faktor: 7.5,
+			material: 83,
+			rundung: 5,
+			versand: 27.5
+		});
+		expect(r.total).toBe(985);
+		expect(r.versand).toBe(27.5);
+		expect(r.mitVersand).toBe(1012.5);
 	});
 });
 

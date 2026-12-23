@@ -56,7 +56,15 @@ const WERK = [
 	['W28 Material −1', { material: '-1' }, 'f.material_bereich'],
 	['W29 Material 0', { material: '0' }, 'ok'],
 	['W30 Material 100 000 (obere Grenze)', { material: '100000' }, 'ok'],
-	['W31 Material 100 001', { material: '100001' }, 'f.material_bereich']
+	['W31 Material 100 001', { material: '100001' }, 'f.material_bereich'],
+	['W34 Versand leer (optional)', { versand: '' }, 'ok'],
+	['W35 Versand −1', { versand: '-1' }, 'f.versand_bereich'],
+	['W36 Versand 10 000 (obere Grenze)', { versand: '10000' }, 'ok'],
+	['W37 Versand 10 000.01', { versand: '10000.01' }, 'f.versand_bereich'],
+	['W38 Beschreibung 1000 Zeichen (obere Grenze)', { beschreibung: 'b'.repeat(1000) }, 'ok'],
+	['W39 Beschreibung 1001 Zeichen', { beschreibung: 'b'.repeat(1001) }, 'f.beschreibung_lang'],
+	['W40 Stand «geplant»', { stand: 'geplant' }, 'ok'],
+	['W41 Stand «verkauft» (nicht erlaubt, wird «verfügbar»)', { stand: 'verkauft' }, 'ok']
 ];
 
 /** @type {Array<[string, string, string]>} */
@@ -89,7 +97,8 @@ const EINSTELLUNGEN = [
 	['E02 Faktor 3', { standardfaktor: '3' }, 'ok'],
 	['E03 Faktor 15', { standardfaktor: '15' }, 'ok'],
 	['E04 Faktor 15.1', { standardfaktor: '15.1' }, 'f.faktor_bereich'],
-	['E05 Währung USD (nicht angeboten)', { waehrung: 'USD' }, 'f.waehrung'],
+	['E05 Währung GBP (nicht angeboten)', { waehrung: 'GBP' }, 'f.waehrung'],
+	['E08 Währung USD', { waehrung: 'USD' }, 'ok'],
 	['E06 Rundung 7 (nicht angeboten)', { rundung: '7' }, 'f.rundung'],
 	['E07 Rundung 1 (nicht runden)', { rundung: '1' }, 'ok']
 ];
@@ -240,4 +249,35 @@ test.describe('Einstellungen (/einstellungen?/speichern)', () => {
 			pruefe(res, erwartet, 'success');
 		});
 	}
+});
+
+test.describe('Status-Übergänge (/werke/[id])', () => {
+	/** @type {Array<[string, string, string, string]>} */
+	const UEBERGAENGE = [
+		['T01 geplant → verkauft', 'geplant', 'verkauft', 'f.status'],
+		['T02 geplant → reserviert', 'geplant', 'reserviert', 'f.status'],
+		['T03 geplant → verfügbar (fertig)', 'geplant', 'verfuegbar', 'ok'],
+		['T04 verfügbar → reserviert', 'verfuegbar', 'reserviert', 'ok'],
+		['T05 verfügbar → verkauft', 'verfuegbar', 'verkauft', 'ok']
+	];
+	for (const [id, start, aktionName, erwartet] of UEBERGAENGE) {
+		test(`${id} → ${erwartet}`, async ({ request, baseURL }) => {
+			const url = /** @type {string} */ (baseURL);
+			await registriere(request, url);
+			const neu = await aktion(request, url, '/werke/neu', { ...GUELTIGES_WERK, stand: start });
+			const pfad = String(neu.location).split('?')[0];
+			const res = await aktion(request, url, `${pfad}?/${aktionName}`, { verkauftAm: HEUTE });
+			if (erwartet === 'ok') expect(res.type).toBe('redirect');
+			else pruefe(res, erwartet);
+		});
+	}
+
+	test('T06 verkauft → reservieren ist nicht möglich', async ({ request, baseURL }) => {
+		const url = /** @type {string} */ (baseURL);
+		await registriere(request, url);
+		const neu = await aktion(request, url, '/werke/neu', GUELTIGES_WERK);
+		const pfad = String(neu.location).split('?')[0];
+		await aktion(request, url, `${pfad}?/verkauft`, { verkauftAm: HEUTE });
+		pruefe(await aktion(request, url, `${pfad}?/reserviert`), 'f.status');
+	});
 });

@@ -21,9 +21,11 @@ test.describe('Einstieg', () => {
 
 		await expect(page.getByRole('heading', { name: 'Noch keine Werke' })).toBeVisible();
 		await page.getByRole('button', { name: 'Beispieldaten laden' }).click();
-		await expect(page.getByRole('status')).toContainText('Vier Beispielwerke');
-		await expect(page.locator('main li')).toHaveCount(4);
-		await expect(page.getByText('4 Werke · 3 verfügbar')).toBeVisible();
+		await expect(page.getByRole('status')).toContainText('Fünf Beispielwerke');
+		await expect(page.locator('main li')).toHaveCount(5);
+		await expect(page.getByText('5 Werke · 3 verfügbar')).toBeVisible();
+		// example works come with pictures (finding U5 / TP1)
+		await expect(page.locator('main li img')).toHaveCount(5);
 	});
 
 	test('Login führt zur ursprünglich gewünschten Seite zurück', async ({
@@ -111,7 +113,7 @@ test.describe('Aufgaben aus dem Usability-Test', () => {
 			'Verkauf von «Stille Stunde» rückgängig gemacht'
 		);
 		await expect(page.getByRole('link', { name: /^Stille Stunde/ })).toContainText('Verfügbar');
-		await expect(page.getByText('4 Werke · 3 verfügbar')).toBeVisible();
+		await expect(page.getByText('5 Werke · 3 verfügbar')).toBeVisible();
 	});
 
 	test('A3: Schnellrechner 40 × 40 cm + CHF 50 → CHF 650, Faktor 10 → CHF 850', async ({
@@ -169,7 +171,7 @@ test.describe('Werke verwalten', () => {
 		await dialog.getByRole('button', { name: /löschen/i }).click();
 		await warteAuf(page, '/');
 		await expect(page.getByRole('status')).toContainText('«Morgenlicht» wurde gelöscht');
-		await expect(page.locator('main li')).toHaveCount(3);
+		await expect(page.locator('main li')).toHaveCount(4);
 		await expect(page.getByRole('link', { name: /^Morgenlicht/ })).toHaveCount(0);
 	});
 
@@ -242,5 +244,91 @@ test.describe('Einstellungen', () => {
 		await warteAuf(page, '/login');
 		await page.goto('/');
 		await expect(page).toHaveURL('/login');
+	});
+});
+
+test.describe('Wünsche aus dem Usability-Test', () => {
+	test.beforeEach(async ({ page, baseURL }) => {
+		await registriere(page.request, /** @type {string} */ (baseURL));
+	});
+
+	test('TP2: Beschreibung mit Zeilenumbruch wird auf der Detailseite gezeigt', async ({ page }) => {
+		await oeffne(page, '/werke/neu');
+		await page.getByLabel('Titel').fill('Nebelmeer');
+		await page.getByLabel('Breite (cm)').fill('40');
+		await page.getByLabel('Höhe (cm)').fill('50');
+		await page.getByLabel('Beschreibung').fill('Gemalt auf dem Randen.\nGeschenk für Mama?');
+		await page.getByRole('button', { name: 'Weiter zum Preis' }).click();
+		await page.getByRole('button', { name: 'Preis übernehmen und speichern' }).click();
+		await warteAuf(page, /meldung=gespeichert/);
+		const text = page.locator('main section', { hasText: 'Beschreibung' }).locator('p');
+		await expect(text).toHaveText('Gemalt auf dem Randen.\nGeschenk für Mama?');
+		expect(await text.evaluate((p) => p.getBoundingClientRect().height)).toBeGreaterThan(30);
+	});
+
+	test('TP2: reservieren, verkaufen, rückgängig zurück zu «reserviert», Reservierung aufheben', async ({
+		page,
+		baseURL
+	}) => {
+		const ids = await beispieldaten(page, /** @type {string} */ (baseURL));
+		await oeffne(page, `/werke/${ids['Fragment III']}`);
+		await page.getByRole('button', { name: 'Reservieren' }).click();
+		await warteAuf(page, /meldung=reserviert/);
+		await expect(page.locator('main .titelzeile')).toContainText('Reserviert');
+
+		await page.getByRole('button', { name: 'Als verkauft' }).click();
+		await page.getByRole('dialog').getByRole('button', { name: 'Bestätigen' }).click();
+		await warteAuf(page, '/');
+		await page.getByRole('status').getByRole('button', { name: 'Rückgängig' }).click();
+		await expect(page.getByRole('status')).toContainText('rückgängig gemacht');
+		await expect(page.getByRole('link', { name: /^Fragment III/ })).toContainText('Reserviert');
+		await page.getByRole('link', { name: 'Reserviert 1' }).click();
+		await warteAuf(page, '/?status=reserviert');
+		await expect(page.locator('main li')).toHaveCount(1);
+
+		await page.getByRole('link', { name: /^Fragment III/ }).click();
+		await page.getByRole('button', { name: 'Reservierung aufheben' }).click();
+		await warteAuf(page, /meldung=freigegeben/);
+		await expect(page.locator('main .titelzeile')).toContainText('Verfügbar');
+	});
+
+	test('TP2 + TP1: geplantes Werk mit Versand aus dem Rechner, danach fertig melden', async ({
+		page
+	}) => {
+		await oeffne(page, '/rechner');
+		await page.getByLabel('Breite (cm)').fill('40');
+		await page.getByLabel('Höhe (cm)').fill('30');
+		await page.getByLabel('Material und Rahmen (CHF)').fill('60');
+		await page.getByLabel('Versand (CHF)').fill('25');
+		// (40 + 30) × 7.5 + 60 = 585 → 585 (rounded to 5), with shipping 610
+		await expect(page.locator('main dl')).toContainText('Preis mit Versand');
+		await expect(page.locator('main dl')).toContainText('CHF 610');
+		await page.getByRole('link', { name: 'Als geplantes Werk speichern' }).click();
+		await warteAuf(page, /\/werke\/neu\?.*stand=geplant/);
+
+		await expect(page.getByRole('radio', { name: 'Geplant / Auftrag' })).toBeChecked();
+		await page.getByLabel('Titel').fill('Auftrag Keller');
+		await page.getByRole('button', { name: 'Weiter zum Preis' }).click();
+		await expect(page.getByLabel('Versand (CHF)')).toHaveValue('25');
+		await page.getByRole('button', { name: 'Preis übernehmen und speichern' }).click();
+		await warteAuf(page, /meldung=gespeichert/);
+		await expect(page.locator('main .titelzeile')).toContainText('Geplant');
+		await expect(page.locator('main')).toContainText('Versand CHF 25 · mit Versand CHF 610');
+
+		await page.getByRole('button', { name: 'Als fertig' }).click();
+		await warteAuf(page, /meldung=fertig/);
+		await expect(page.locator('main .titelzeile')).toContainText('Verfügbar');
+	});
+
+	test('TP1: Währung USD in den Einstellungen gilt im Rechner', async ({ page }) => {
+		await oeffne(page, '/einstellungen');
+		await page.getByLabel('Währung').selectOption('USD');
+		await page.getByRole('button', { name: 'Speichern' }).click();
+		await expect(page.getByText('Einstellungen gespeichert')).toBeVisible();
+		await oeffne(page, '/rechner');
+		await page.getByLabel('Breite (cm)').fill('40');
+		await page.getByLabel('Höhe (cm)').fill('40');
+		await expect(page.getByLabel('Material und Rahmen (USD)')).toBeVisible();
+		await expect(page.locator('main')).toContainText('USD 600');
 	});
 });

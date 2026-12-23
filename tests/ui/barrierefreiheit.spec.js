@@ -54,6 +54,7 @@ const SEITEN = [
 	],
 	['Werk (Detail)', async (page, ids) => oeffne(page, `/werke/${ids['Stille Stunde']}`)],
 	['Werk (verkauft)', async (page, ids) => oeffne(page, `/werke/${ids['Rheinufer']}`)],
+	['Werk (geplant)', async (page, ids) => oeffne(page, `/werke/${ids['Seeblick (Auftrag)']}`)],
 	[
 		'Dialog «Als verkauft»',
 		async (page, ids) => {

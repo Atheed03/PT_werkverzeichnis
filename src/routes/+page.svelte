@@ -8,11 +8,21 @@
 	/** @type {import('./$types').PageProps} */
 	let { data } = $props();
 
-	const filter = $derived([
-		{ wert: null, label: 'werke.filter_alle', anzahl: data.anzahl.alle },
-		{ wert: 'verfuegbar', label: 'status.verfuegbar', anzahl: data.anzahl.verfuegbar },
-		{ wert: 'verkauft', label: 'status.verkauft', anzahl: data.anzahl.verkauft }
-	]);
+	// "reserved" and "planned" only appear when they are used, so the chips stay short
+	const filter = $derived(
+		[
+			{ wert: null, label: 'werke.filter_alle', anzahl: data.anzahl.alle, immer: true },
+			{
+				wert: 'verfuegbar',
+				label: 'status.verfuegbar',
+				anzahl: data.anzahl.verfuegbar,
+				immer: true
+			},
+			{ wert: 'reserviert', label: 'status.reserviert', anzahl: data.anzahl.reserviert },
+			{ wert: 'verkauft', label: 'status.verkauft', anzahl: data.anzahl.verkauft, immer: true },
+			{ wert: 'geplant', label: 'status.geplant', anzahl: data.anzahl.geplant }
+		].filter((f) => f.immer || f.anzahl > 0 || data.status === f.wert)
+	);
 
 	const untertitel = $derived(
 		data.anzahl.alle === 0
@@ -87,7 +97,7 @@
 
 		{#if data.werke.length === 0}
 			<p class="keine">
-				{t(data.status === 'verkauft' ? 'werke.keins_verkauft' : 'werke.alle_verkauft')}
+				{t(`werke.keine_${data.status}`)}
 			</p>
 		{:else}
 			<ul class="raster">

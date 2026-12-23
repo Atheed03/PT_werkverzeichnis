@@ -9,8 +9,9 @@
 	import PreisKarte from './PreisKarte.svelte';
 	import Aufschluesselung from './Aufschluesselung.svelte';
 	import Meldung from './Meldung.svelte';
+	import Auswahlgruppe from './Auswahlgruppe.svelte';
 	import { berechnePreis, formatBetrag, aehnlicheWerke } from '#lib/preis.js';
-	import { zahl, validiereSchritt1, TECHNIKEN } from '#lib/validierung.js';
+	import { zahl, validiereSchritt1, TECHNIKEN, BESCHREIBUNG_MAX } from '#lib/validierung.js';
 
 	/**
 	 * @type {{
@@ -45,6 +46,9 @@
 			jahr: String(start.jahr ?? (modus === 'neu' ? new Date().getFullYear() : '')),
 			faktor: Number(start.faktor ?? einstellungen.standardfaktor),
 			material: String(start.material ?? ''),
+			versand: start.versand ? String(start.versand) : '',
+			beschreibung: String(start.beschreibung ?? ''),
+			stand: start.stand === 'geplant' || start.status === 'geplant' ? 'geplant' : 'verfuegbar',
 			fehler: f,
 			schritt: form?.fehler && hatSchritt1Fehler(f) ? 1 : form ? 2 : 1
 		};
@@ -56,6 +60,9 @@
 	let jahr = $state(init.jahr);
 	let faktor = $state(init.faktor);
 	let material = $state(init.material);
+	let versand = $state(init.versand);
+	let beschreibung = $state(init.beschreibung);
+	let stand = $state(init.stand);
 
 	/** @type {Record<string, string>} */
 	let fehler = $state(init.fehler);
@@ -68,6 +75,7 @@
 			hoehe: zahl(hoehe) ?? 0,
 			faktor,
 			material: zahl(material) ?? 0,
+			versand: zahl(versand) ?? 0,
 			rundung: einstellungen.rundung
 		})
 	);
@@ -82,11 +90,13 @@
 
 	/** @param {Record<string,string>} f */
 	function hatSchritt1Fehler(f) {
-		return ['bild', 'titel', 'technik', 'breite', 'hoehe', 'jahr'].some((k) => k in f);
+		return ['bild', 'titel', 'technik', 'breite', 'hoehe', 'jahr', 'beschreibung'].some(
+			(k) => k in f
+		);
 	}
 
 	function weiter() {
-		fehler = validiereSchritt1({ titel, technik, breite, hoehe, jahr });
+		fehler = validiereSchritt1({ titel, technik, breite, hoehe, jahr, beschreibung });
 		if (Object.keys(fehler).length === 0) {
 			schritt = 2;
 			window.scrollTo({ top: 0 });
@@ -173,6 +183,27 @@
 			bind:value={jahr}
 			fehler={fehler.jahr}
 		/>
+		<Feld
+			label={t('formular.beschreibung')}
+			name="beschreibung"
+			mehrzeilig
+			maxlength={BESCHREIBUNG_MAX}
+			bind:value={beschreibung}
+			fehler={fehler.beschreibung}
+			hinweis={t('formular.beschreibung_hinweis')}
+		/>
+		{#if modus === 'neu'}
+			<!-- planned works and commissions (wish from the usability test) -->
+			<Auswahlgruppe
+				label={t('formular.stand')}
+				name="stand"
+				bind:value={stand}
+				optionen={[
+					{ wert: 'verfuegbar', label: t('formular.stand_fertig') },
+					{ wert: 'geplant', label: t('formular.stand_geplant') }
+				]}
+			/>
+		{/if}
 		<p class="hinweis">{t('formular.pflicht')}</p>
 		<button type="button" class="btn btn-primaer" onclick={weiter}>{t('formular.weiter')}</button>
 	</div>
@@ -187,6 +218,15 @@
 			inputmode="decimal"
 			bind:value={material}
 			fehler={fehler.material}
+			placeholder="0"
+		/>
+		<Feld
+			label={t('preis.versand_feld', { waehrung: w })}
+			name="versand"
+			inputmode="decimal"
+			bind:value={versand}
+			fehler={fehler.versand}
+			hinweis={t('preis.versand_hinweis')}
 			placeholder="0"
 		/>
 		<Aufschluesselung

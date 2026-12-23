@@ -8,7 +8,9 @@ import {
 import { benutzerId } from '#lib/server/benutzer.js';
 import { holeMeldung, setzeMeldung } from '#lib/server/meldung.js';
 
-const FILTER = /** @type {const} */ (['verfuegbar', 'verkauft']);
+import { STATUS } from '#lib/validierung.js';
+
+const FILTER = STATUS;
 
 /** @type {import('./$types').PageServerLoad} */
 export async function load({ url, locals, cookies }) {

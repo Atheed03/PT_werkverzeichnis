@@ -155,3 +155,33 @@ Figma: Mockup von Hand gebaut, ohne KI-Funktionen von Figma.
 
 - Der erste CSRF-Test meldete eine Lücke. Ursache: SvelteKit schaltet die Prüfung im Dev-Server ab. Gegen den Produktions-Build gibt es korrekt 403. Der Test läuft jetzt gegen den Produktions-Build.
 - Der Open-Redirect-Verdacht (`/\boese.example`) liess sich im Browser nicht ausnutzen, weil SvelteKit externe Weiterleitungen selbst blockiert. Er wurde von «mittel» auf «niedrig» herabgestuft.
+
+### 21.12.2026 – Befunde aus dem Testbericht behoben (Issue #17)
+
+**Auftrag an den Agent:** Alle Befunde aus dem Testbericht beheben, damit die App die maximale Punktzahl erreicht.
+
+**Was der Agent gemacht hat:**
+
+- Sicherheit: Login-Bremse (5 Fehlversuche pro Konto, 100 pro IP, 15 Minuten), Content Security Policy und Sicherheits-Header, Prüfung der Foto-Signatur, Weiterleitung wie im Browser aufgelöst, Erfolgsmeldungen per Cookie statt über die URL.
+- Validierung und Code: Technik nur aus der Liste, unmögliche Daten abgelehnt, keine verwaisten Fotos.
+- Barrierefreiheit: sichtbarer Text im zugänglichen Namen, Tippflächen 44 px, Felder 16 px, Meta-Beschreibung.
+- «Rückgängig» in der Meldung nach dem Verkauf, Beispielwerke mit eigens gemalten Bildern (mit Python erzeugt, keine fremden Bildrechte).
+- CI: Server-Tests zusätzlich gegen eine echte MongoDB; Smoke-Test im Pull Request gegen die Deploy Preview des Commits.
+
+**Wie geprüft:** Alle `test.fail`-Markierungen entfernt, jeder Befund hat einen Regressionstest. Lighthouse erneut: 98 / 100 / 100 / 100.
+
+**Was nicht funktioniert hat:** Der Live-Smoke-Test im Pull Request prüfte zuerst die Produktion statt die neue Version und schlug deshalb bei den neuen Sicherheits-Headern fehl. Er wartet jetzt auf die Deploy Preview des Commits und testet diese.
+
+### 21.12.2026 – Wünsche aus dem Usability-Test (Issue #19)
+
+**Auftrag an den Agent:** Aus dem Feedback übernehmen, was sinnvoll ist. Atheed hat gewählt: Beschreibung, Status «reserviert», USD, geplante Werke und Versand.
+
+**Was der Agent gemacht hat:**
+
+- Status-Ablauf geplant → verfügbar → reserviert → verkauft mit Prüfung der erlaubten Wechsel im Server, eigene Filter und Farben (hell und dunkel).
+- Felder Beschreibung und Versand, «Preis mit Versand» im Rechner und auf der Detailseite, Währung USD.
+- Rechner: «Als geplantes Werk speichern»; Formular: Auswahl «Fertig» oder «Geplant / Auftrag».
+- Fünftes Beispielwerk (geplanter Auftrag mit Skizze).
+- Den Instagram-Feed nicht umgesetzt und in der README begründet.
+
+**Wie geprüft:** Neue Unit-Tests (Preis mit Versand, Validierung, Status), Blackbox-Tests für Grenzwerte und Status-Wechsel, vier neue E2E-Abläufe, axe-Prüfung der neuen Bildschirme. Insgesamt 355 Tests grün. Screenshots hell und dunkel angeschaut; eine Beschriftung («Als fertig markieren») war zu lang für den Knopf und wurde gekürzt.
