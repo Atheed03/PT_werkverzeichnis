@@ -15,6 +15,14 @@ export default defineConfig({
 	],
 	test: {
 		expect: { requireAssertions: true },
+		coverage: {
+			provider: 'v8',
+			// logic and server code; Svelte components are covered by the Playwright tests
+			include: ['src/lib/**/*.js', 'src/hooks.server.js'],
+			exclude: ['**/*.test.js'],
+			reporter: ['text', 'html', 'json-summary'],
+			thresholds: { statements: 90, branches: 85, functions: 90, lines: 90 }
+		},
 		projects: [
 			{
 				extends: './vite.config.js',

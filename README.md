@@ -199,7 +199,7 @@ Hierzu gehören beispielsweise zusätzliche Methoden, Planungs- und Analyseartef
 - **Umsetzung:**
   - Issues [#1–#7](https://github.com/Atheed03/PT_werkverzeichnis/issues?q=is%3Aissue) mit Labels (`feature`, `organisation`, `evaluation`, `dokumentation`) und Meilenstein «Finale Abgabe».
   - Branches `feature/…`, `chore/…`; Pull Requests [#8–#12](https://github.com/Atheed03/PT_werkverzeichnis/pulls?q=is%3Apr) mit `Closes #…`.
-  - [`.github/workflows/ci.yml`](.github/workflows/ci.yml): `npm run check`, `npm run test`, `npm run build`.
+  - [`.github/workflows/ci.yml`](.github/workflows/ci.yml): `npm run check`, Unit-Tests mit Abdeckung, `npm run build` und alle Browser-Tests (siehe [4.2.3](#423-teststrategie-mit-sieben-testarten)).
   - [`.github/pull_request_template.md`](.github/pull_request_template.md): Prüf-Checkliste und Abschnitt zum KI-Einsatz.
   - Netlify erstellt pro Pull Request eine Deploy Preview, Merge in `main` deployt automatisch.
 - **Nachweise:** _[Screenshot der Issue-Liste und eines Pull Requests mit grünem CI-Check einfügen]_. Links: [Issues](https://github.com/Atheed03/PT_werkverzeichnis/issues?q=is%3Aissue), [Pull Requests](https://github.com/Atheed03/PT_werkverzeichnis/pulls?q=is%3Apr), [Actions](https://github.com/Atheed03/PT_werkverzeichnis/actions).
@@ -216,6 +216,18 @@ Hierzu gehören beispielsweise zusätzliche Methoden, Planungs- und Analyseartef
   - Laufendes Protokoll in [`docs/ki-einsatz.md`](docs/ki-einsatz.md).
 - **Nachweise:** _[Screenshot von VS Code: MCP-Server aktiv bzw. Prompt-Datei im Chat ausgewählt]_. Konfigurationen siehe Links oben.
 - **Bezug zur Evaluation:** Nein.
+
+#### 4.2.3 Teststrategie mit sieben Testarten
+- **Beschreibung & Nutzen:** Die App wird mit Unit-, Whitebox-, Blackbox-, End-to-End-, Smoke-, UI/UX- und Penetrationstests geprüft. Alle laufen automatisch bei jedem Pull Request, ein Smoke-Test zusätzlich täglich gegen die Live-App. Fehler wie der Datenbank-Ausfall vom 16.12. fallen so sofort auf, und Änderungen können nichts Bestehendes unbemerkt kaputt machen.
+- **Abgrenzung zum Mindestumfang:** Gefordert sind ein funktionsfähiger Prototyp und eine Evaluation mit Testpersonen. Automatisierte Tests über alle Ebenen, Abdeckungsmessung, Barrierefreiheitsprüfung und ein Penetrationstest gehen darüber hinaus.
+- **Umsetzung:**
+  - 297 automatisierte Tests: 134 mit Vitest (`src/**/*.test.js`), 163 mit Playwright in Chrome auf Handygrösse ([`tests/`](tests)).
+  - Abdeckung von Logik und Server-Code von 41 % auf 98 % (Zweige 48 % → 92 %), Mindestwert in der CI.
+  - Blackbox-Tests aus Äquivalenzklassen und Grenzwerten, E2E-Tests mit den vier Aufgaben aus dem Usability-Test, axe-core (WCAG 2.2 AA) hell und dunkel, Penetrationstest nach OWASP Top 10.
+  - [`.github/workflows/smoke-live.yml`](.github/workflows/smoke-live.yml): Smoke-Test gegen die Live-App nach jedem Deploy und täglich.
+  - Bekannte Befunde sind in den Tests mit ihrer ID markiert (`test.fail`), behobene melden sich von selbst.
+- **Nachweise:** [Testbericht mit allen Testfällen, Befunden und Bewertung](docs/tests/testbericht.md), Testberichte als Artefakte in [GitHub Actions](https://github.com/Atheed03/PT_werkverzeichnis/actions).
+- **Bezug zur Evaluation:** Ja. Die Aufgaben A1–A4 des Usability-Tests laufen als E2E-Tests mit. Der Befund U4 (Verkauf rückgängig machen) stammt aus dem Usability-Test.
 
 ## 5. Projektorganisation [Optional]
 

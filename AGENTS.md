@@ -13,6 +13,9 @@ Vitest, Deployment auf Netlify (`@sveltejs/adapter-netlify`).
 
 - `npm run dev` – Entwicklungsserver
 - `npm run test` – Unit-Tests (Vitest)
+- `npm run test:coverage` – Unit- und Whitebox-Tests mit Abdeckung (Mindestwert 90 %)
+- `npm run test:e2e` – alle Browser-Tests mit Playwright (E2E, Blackbox, Sicherheit, UI/UX, Smoke)
+- `npm run test:smoke` – nur Smoke-Tests; mit `BASE_URL=…` gegen die Live-App
 - `npm run check` – Typprüfung (svelte-check, JSDoc)
 - `npm run build` – Produktions-Build
 
@@ -48,6 +51,8 @@ Beispiel: (60 + 80) × 7.5 + 100 = CHF 1'150.
 ## Arbeitsregeln
 
 - Für jede Funktion in `src/lib/preis.js` und `src/lib/validierung.js` Tests schreiben.
+- Neue Server-Funktionen mit Tests gegen die In-Memory-DB absichern, neue Abläufe mit einem Playwright-Test in `tests/`.
+- Behobene Befunde aus `docs/tests/testbericht.md`: `test.fail` bzw. `it.fails` im zugehörigen Test entfernen.
 - Vor jedem Commit müssen `npm run check`, `npm run test` und `npm run build` durchlaufen.
 - Keine neuen Dependencies ohne Rückfrage.
 - Keine Geheimnisse im Repo: `MONGODB_URI` nur in `.env` (lokal) bzw. in Netlify.

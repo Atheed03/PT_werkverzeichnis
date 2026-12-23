@@ -7,7 +7,7 @@ on:
 
 jobs:
   pruefen:
-    name: Check, Tests und Build
+    name: Check, Unit-Tests und Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,7 +18,35 @@ jobs:
       - run: npm ci
       - name: Typprüfung
         run: npm run check
-      - name: Unit-Tests
-        run: npm run test
+      - name: Unit- und Whitebox-Tests mit Abdeckung
+        run: npm run test:coverage
       - name: Build
         run: npm run build
+      - name: Abdeckungsbericht hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: abdeckung
+          path: coverage/
+          retention-days: 14
+
+  browser:
+    name: E2E-, Blackbox-, Sicherheits-, UI- und Smoke-Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Google Chrome is preinstalled on ubuntu-latest (Playwright channel "chrome")
+      - name: Playwright-Tests (Dev-Server mit In-Memory-DB und Produktions-Build)
+        run: npm run test:e2e
+      - name: Testbericht hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-bericht
+          path: playwright-report/
+          retention-days: 14
