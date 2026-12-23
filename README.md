@@ -283,6 +283,7 @@ Fasst die technische Realisierung zusammen.
   - **Fotos in MongoDB statt bei einem Bilddienst:** Keine weitere Plattform und keine weiteren Zugangsdaten. Trade-off: Fotos werden im Browser auf höchstens 1600 px verkleinert, damit sie klein bleiben.
   - **Eigenes Login statt Fremddienst:** Passwort-Hashing mit scrypt, Sitzungen in der Datenbank. Mehr Eigenverantwortung, dafür keine Abhängigkeit; abgesichert durch Penetrationstests ([Testbericht](docs/tests/testbericht.md#7-penetrationstest)).
   - **Eigene Übersetzung statt Bibliothek:** Zwei Wörterbücher und eine kleine Funktion `t()` reichen für zwei Sprachen und sind vollständig getestet.
+  - **Strenge Content Security Policy statt Netlify-Badge:** Netlify fügt bei neuen Projekten im Gratis-Plan ein Inline-Skript für das Badge «Powered by Netlify» ein. Die CSP der App erlaubt nur eigene Skripte mit Nonce und blockiert es; das Badge erscheint dadurch nicht, was laut Netlify sonst nichts beeinträchtigt. `'unsafe-inline'` zu erlauben hätte den Schutz vor eingeschleusten Skripten aufgehoben.
   - **Vereinfachungen:** Keine Arbeitszeit in der Formel, keine Serien, keine E-Mail-Bestätigung bei der Registrierung, kein Passwort-Reset.
 
 ### 3.5 Validate

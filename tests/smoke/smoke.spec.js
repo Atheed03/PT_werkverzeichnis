@@ -40,6 +40,27 @@ test('S01 Login-Seite lädt ohne Fehler, alle Dateien kommen an', async ({ page 
 	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 	await expect(page.getByLabel('E-Mail')).toBeVisible();
 	await expect(page.getByLabel('Passwort')).toBeVisible();
+
+	// Our own scripts carry a CSP nonce and must run: SvelteKit's start script sets a global.
+	const appGestartet = await page.evaluate(() =>
+		Object.keys(window).some((k) => k.startsWith('__sveltekit'))
+	);
+	expect(appGestartet, 'SvelteKit-Skript mit Nonce ausgeführt').toBe(true);
+
+	// Netlify injects the "Powered by Netlify" badge as an inline script without our nonce on
+	// Free-plan projects. Our CSP blocks it on purpose; according to the Netlify docs the badge
+	// then simply does not render and nothing else is affected. Only these blocks are accepted.
+	const fremdeInlineSkripte = await page.evaluate(
+		() => [...document.scripts].filter((s) => !s.src && !s.nonce && s.textContent?.trim()).length
+	);
+	const csp = probleme.filter((p) => p.includes('Executing inline script violates'));
+	if (LIVE && csp.length > 0 && csp.length <= fremdeInlineSkripte) {
+		test.info().annotations.push({
+			type: 'hinweis',
+			description: `${csp.length} von Netlify eingefügtes Inline-Skript durch die CSP blockiert (Badge)`
+		});
+		probleme.splice(0, probleme.length, ...probleme.filter((p) => !csp.includes(p)));
+	}
 	expect(probleme).toEqual([]);
 });
 
