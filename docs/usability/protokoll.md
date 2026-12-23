@@ -52,7 +52,7 @@ Profil: Mitstudierende:r aus der Kleinklasse, keine künstlerische Tätigkeit, n
 
 ### TP2
 
-Profil: Mitstudierende:r aus der Kleinklasse · Gerät: _[ergänzen]_
+Profil: Mitstudierende:r aus der Kleinklasse · Gerät: Handy
 
 | Aufgabe | Erfolg | Beobachtungen |
 | --- | --- | --- |
