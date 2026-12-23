@@ -10,7 +10,7 @@
 | Aktuelle App | https://werkverzeichnis-atheed.netlify.app |
 | Getestete Version | Commit [`99c0ec0`](https://github.com/Atheed03/PT_werkverzeichnis/commit/99c0ec0) (Usability-Test 16.12.2026), separat deployt: [Permalink des Netlify-Deploys vom 16.12.2026](https://6b228c2ea1a7c34404315ab4--werkverzeichnis-atheed.netlify.app) |
 | Testzugänge | Eigenes Konto unter [/registrieren](https://werkverzeichnis-atheed.netlify.app/registrieren) anlegen (ohne E-Mail-Bestätigung), danach «Beispieldaten laden». Zusätzlich ein Testkonto mit Daten: Zugangsdaten im Kommentarfeld der Moodle-Abgabe. |
-| Figma / Referenz-Mockup | _[Figma-Prototype-Link einfügen]_ |
+| Figma / Referenz-Mockup | [Figma-Datei «Werkverzeichnis – Übung 10»](https://www.figma.com/design/TxD61fdahrXGeQSO89zE6J/Werkverzeichnis---%C3%9Cbung-10?node-id=0-1) · Klickbarer Prototyp: _[Prototype-Link einfügen]_ |
 | Weitere Artefakte [Optional] | [Personas](#31-understand--define), [User Journey Map](#33-decide), [Usability-Protokoll](docs/usability/protokoll.md), [Issue Map](docs/usability/issue-map.png), [Testbericht](docs/tests/testbericht.md), [KI-Protokoll](docs/ki-einsatz.md), [Issues](https://github.com/Atheed03/PT_werkverzeichnis/issues?q=is%3Aissue), [Pull Requests](https://github.com/Atheed03/PT_werkverzeichnis/pulls?q=is%3Apr) |
 
 > **Zugriff:** Stellt sicher, dass alle Dozierenden auf das Repository, die App und die verlinkten Artefakte zugreifen können.
